@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const fs=require('node:fs');
 const {JSDOM}=require('jsdom');
-const {pages, company, products, services, publications, chipFigures}=require('../site/content.cjs');
+const {pages, company, products, services, publications, chipFigures, layoutGallery}=require('../site/content.cjs');
 const dist=path.join(__dirname,'../dist');
 const read=file=>fs.readFileSync(path.join(dist,file),'utf8');
 const url=id=>company.base+(id==='index'?'':id+'.html');
@@ -105,15 +105,17 @@ test('chip figures are linked from the site and remain accessible without JavaSc
     assert.ok(open(t,id,'',false).get('main a[href="chip-design.html"]'),id);
   }
   const {document,get}=open(t,'chip-design','',false);
-  assert.equal(document.querySelectorAll('.layout-figure:not([hidden])').length,7);
+  assert.equal(document.querySelectorAll('.layout-figure:not([hidden])').length,11);
+  assert.equal(chipFigures.length,7);
   assert.ok(get('.trace-controls').hidden);
-  for(const f of chipFigures){
+  const figures=[...chipFigures,...layoutGallery];
+  for(const f of figures){
     const card=get('#'+f.id);
     assert.equal(card.querySelector('a').href,company.base+'assets/chip/'+f.id+'.webp');
     assert.equal(card.querySelector('img').alt,f.alt);
     assert.ok(f.focus.every(n=>n>=0 && n<=1));
     assert.ok(card.querySelector('figcaption').textContent.includes(f.caption));
-    assert.equal(card.querySelector('.mono').textContent,f.tool);
+    assert.equal(card.querySelector('.mono').textContent,f.tool||`${f.width} × ${f.height}`);
     const file=fs.readFileSync(path.join(dist,'assets/chip/'+f.id+'.webp'));
     assert.equal(file.toString('ascii',8,12),'WEBP');
     assert.equal(file.toString('ascii',12,16),'VP8L');
@@ -121,7 +123,28 @@ test('chip figures are linked from the site and remain accessible without JavaSc
     assert.deepEqual([(size & 16383)+1,((size>>>14) & 16383)+1],[f.width,f.height]);
   }
   assert.deepEqual(fs.readdirSync(path.join(dist,'assets/chip')).sort(),
-    [...chipFigures.map(f=>f.id+'.webp'),'controller-path-preview.webp'].sort());
+    [...figures.map(f=>f.id+'.webp'),'controller-path-preview.webp'].sort());
+});
+
+test('gallery preserves the four supplied resolutions and stays separate from the demo steps',t=>{
+  const {document,get}=open(t,'chip-design');
+  const views=[...document.querySelectorAll('#layout-gallery figure')];
+  assert.ok(get('.chip-intro a[href="#layout-gallery"]'));
+  assert.deepEqual(views.map(el=>[el.id,el.querySelector('img').width,el.querySelector('img').height]),[
+    ['block-placement',3840,3000],['single-block',3200,2400],
+    ['routing-density',2800,3000],['track-crossings',2400,2400]
+  ]);
+  for(const view of views){
+    const image=view.querySelector('img'),link=view.querySelector('a');
+    assert.equal(image.src,link.href);
+    assert.equal(image.getAttribute('loading'),'lazy');
+    assert.ok(image.alt.trim());
+    assert.ok(link.getAttribute('aria-label').includes(view.querySelector('h3').textContent));
+    assert.ok(!view.hidden);
+  }
+  assert.deepEqual([...document.querySelectorAll('.trace-controls button')].map(b=>b.getAttribute('aria-controls')),
+    ['update-detail','read','sum','write']);
+  assert.equal(open(t,'index').get('link[href^="chip-gallery.css"]'),null);
 });
 
 test('trace controls show the selected step and the viewer uses the full-resolution image',t=>{
@@ -137,7 +160,7 @@ test('trace controls show the selected step and the viewer uses the full-resolut
     assert.equal(get('.trace-controls [aria-pressed="true"]').getAttribute('aria-controls'),id);
     assert.deepEqual([...document.querySelectorAll('.trace-views figure:not([hidden])')].map(f=>f.id),[id]);
   }
-  for(const id of ['metal-layers','controller-path','update-detail']){
+  for(const id of ['metal-layers','controller-path','update-detail',...layoutGallery.map(f=>f.id)]){
     get('#'+id+' .layout-view').click();
     assert.ok(viewer.open);
     assert.equal(get('.viewer-canvas img').src,company.base+'assets/chip/'+id+'.webp');
@@ -147,6 +170,8 @@ test('trace controls show the selected step and the viewer uses the full-resolut
     assert.equal(get('#viewer-zoom').textContent,'Zoom in');
     get('#viewer-zoom').click();
     assert.ok(get('.viewer-canvas').classList.contains('magnified'));
+    get('#viewer-zoom').click();
+    assert.equal(get('.viewer-canvas').classList.contains('magnified'),false);
     get('#viewer-close').click();
     assert.equal(viewer.open,false);
   }

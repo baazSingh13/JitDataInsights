@@ -1,4 +1,4 @@
-const {company, pillars, supportingAreas, neuronRule, publications, projects, products, services, chipFigures} = require('./content.cjs');
+const {company, pillars, supportingAreas, neuronRule, publications, projects, products, services, chipFigures, layoutGallery} = require('./content.cjs');
 const {esc, count, icon, link, label, contact, topics, select, subhead, figure, pipeline, document} = require('./components.cjs');
 
 function home() {
@@ -223,11 +223,13 @@ function chipImage(f, immediate=false) {
 
 function layoutFigure(f, immediate=false) {
   const heading = immediate?'h2':'h3';
+  const info = f.tool || `${f.width} × ${f.height}`;
+  const description = f.tool ? ' in '+f.tool : ' at full resolution';
   return `<figure class="layout-figure" id="${f.id}">
-    <a class="layout-view" href="assets/chip/${f.id}.webp" aria-label="Enlarge ${esc(f.title)} in ${f.tool}"
+    <a class="layout-view" href="assets/chip/${f.id}.webp" aria-label="Enlarge ${esc(f.title+description)}"
       data-x="${f.focus[0]}" data-y="${f.focus[1]}">
       ${chipImage(f,immediate)}
-      <span class="figure-bar"><span class="mono">${f.tool}</span><span>Enlarge ${icon('expand')}</span></span>
+      <span class="figure-bar"><span class="mono">${esc(info)}</span><span>Enlarge ${icon('expand')}</span></span>
     </a>
     <figcaption><${heading}>${esc(f.title)}</${heading}><p>${esc(f.caption)}</p></figcaption>
   </figure>`;
@@ -240,7 +242,10 @@ function chipDesign() {
       <div>${label('ASIC & Physical Design Research · Sky130')}<h1>Inside a learning circuit</h1>
         <p class="lede">Harpreet Singh designed a Sky130 controller that uses the timing of spikes to adjust the strength of connections in a six-layer neural network.</p>
         <p>The layouts below show the controller and a separate, smaller test circuit. A post-route simulation of the smaller circuit shows how one connection weight changes in memory. Electrical checks remain open.</p>
-        <div class="actions">${link('#weight-update','Follow one weight','btn','down')}${link('#layouts','Compare layouts','text-link','down')}</div>
+        <div class="actions">
+          ${link('#weight-update','Follow one weight','btn','down')}
+          <div class="chip-jumps">${link('#layouts','Compare layouts','text-link','down')}${link('#layout-gallery','Layout gallery','text-link','down')}</div>
+        </div>
       </div>
       <div>${layoutFigure(metals,true)}
         <ul class="layer-key" aria-label="KLayout metal layer colours"><li>Metal 2</li><li>Metal 3</li><li>Metal 4</li><li>Metal 5</li></ul>
@@ -265,6 +270,12 @@ function chipDesign() {
       <p>Harpreet used LibreLane to place and route both designs with the Sky130 process libraries. KLayout shows the geometry of the metal layers. OpenROAD highlights how signals travel between cells.</p>
       <p>The single-weight demo passed seven functional checks in post-route simulation. Electrical checks on signal transition times and wire loads remain open before fabrication.</p>
       <div class="actions">${link(contact('asic'),'Discuss the design')}${link('technologies.html#asic','ASIC research')}${link('projects.html#chip-design','Engineering projects')}</div>
+    </section>
+    <section id="layout-gallery" class="band" aria-labelledby="gallery-title">
+      <div class="wrap section">
+        ${label('Physical design')}<h2 id="gallery-title">Chip layout gallery</h2>
+        <div class="gallery-grid">${layoutGallery.map(f=>layoutFigure(f)).join('')}</div>
+      </div>
     </section>
     <dialog id="layout-viewer" aria-labelledby="viewer-title">
       <div class="viewer-bar">

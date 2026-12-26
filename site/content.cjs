@@ -269,4 +269,28 @@ const chipFigures = [
   }
 ];
 
-module.exports = { company, pages, pillars, supportingAreas, neuronRule, products, publications, projects, services, chipFigures };
+// These additional views are independent of the annotated Sky130 walkthrough.
+const layoutGallery = [
+  {
+    id: 'block-placement', title: 'Block placement', width: 3840, height: 3000, focus: [.49,.53],
+    alt: 'Two groups of gold rectangles flank a wide central field of cyan and pink routing tracks.',
+    caption: 'Rows of repeated blocks line the left and right edges. Look near the lower centre to see where the routes from both sides converge.'
+  },
+  {
+    id: 'single-block', title: 'Single block', width: 3200, height: 2400, focus: [.77,.73],
+    alt: 'A rectangular block with a gold centre, narrow cyan strips along the sides and blue tracks around the perimeter.',
+    caption: 'Fine tracks fan out from the lower edge of the central array.'
+  },
+  {
+    id: 'routing-density', title: 'Routing density', width: 2800, height: 3000, focus: [.69,.48],
+    alt: 'Closely spaced pink and gold lines give way to a more open cyan grid on the right.',
+    caption: 'Follow the horizontal tracks across the layout to see how the spacing between vertical routes changes.'
+  },
+  {
+    id: 'track-crossings', title: 'Track crossings', width: 2400, height: 2400, focus: [.684,.4],
+    alt: 'Four gold horizontal bands cross cyan and grey vertical tracks against a dark background.',
+    caption: 'The second gold track from the top narrows as it passes between two bends on the right.'
+  }
+];
+
+module.exports = { company, pages, pillars, supportingAreas, neuronRule, products, publications, projects, services, chipFigures, layoutGallery };

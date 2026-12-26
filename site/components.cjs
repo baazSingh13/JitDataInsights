@@ -87,6 +87,8 @@ function document(page, content, structured=[]) {
   const url = company.base+(page==='index'?'':page+'.html');
   const title = esc(page==='index'?company.name+' | '+name:name+' | '+company.short);
   const hidden = ['404','thanks'].includes(page);
+  const extraStyles = page==='chip-design' ? 'chip-gallery.css' :
+    ['index','services','projects','contact'].includes(page) ? 'engineering.css' : '';
   const schema = {'@context':'https://schema.org','@graph':[
     {'@type':'Organization','@id':company.base+'#organization', name:company.name, alternateName:company.short, url:company.base, logo:company.base+'assets/jdi-lab-512.png', slogan:tagline, email:company.email, sameAs:company.linkedin,
       knowsAbout:pillars.map(p=>p.title),address:{'@type':'PostalAddress',addressLocality:'Surrey',addressRegion:'BC',addressCountry:'CA'}},
@@ -124,7 +126,7 @@ function document(page, content, structured=[]) {
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="preload" as="font" href="assets/fonts/space-grotesk.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/inter.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=08">${['index','services','projects','contact'].includes(page)?'\n  <link rel="stylesheet" href="engineering.css?v=1">':''}
+  <link rel="stylesheet" href="style.css?v=08">${extraStyles?`\n  <link rel="stylesheet" href="${extraStyles}?v=1">`:''}
   <script>document.documentElement.classList.add('menu-pending')</script>
   <script src="script.js?v=08" defer onerror="document.documentElement.classList.remove('menu-pending')"></script>${page==='projects'?'\n  <script src="project-inquiries.js?v=1" defer></script>':''}
 </head>

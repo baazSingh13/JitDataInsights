@@ -1,18 +1,18 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const templates = require('../site/pages.cjs');
-const {company, pages, chipFigures} = require('../site/content.cjs');
+const {company, pages, chipFigures, layoutGallery} = require('../site/content.cjs');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist');
 
 function build() {
   const files = [
-    'script.js','project-inquiries.js','style.css','engineering.css','favicon.ico','assets/favicon.svg','assets/apple-touch-icon.png',
+    'script.js','project-inquiries.js','style.css','engineering.css','chip-gallery.css','favicon.ico','assets/favicon.svg','assets/apple-touch-icon.png',
     'assets/jdi-lab.svg','assets/jdi-corporate.svg','assets/jdi-traces.svg',
     'assets/jdi-lab-preview.png','assets/jdi-lab-512.png','assets/jdi-email.png',
     'assets/harpreet.webp','assets/gurjit.webp','assets/chip/controller-path-preview.webp'
   ];
-  for (const {id} of chipFigures) {
+  for (const {id} of [...chipFigures,...layoutGallery]) {
     if (!/^[a-z0-9-]+$/.test(id)) throw new Error('Invalid chip figure ID');
     files.push(`assets/chip/${id}.webp`);
   }
