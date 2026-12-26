@@ -5,7 +5,8 @@ const company = {
   tagline: ['Where', 'Neuroscience', 'Meets Silicon.'],
   base: 'https://jitdatainsights.com/',
   email: 'contact@jitdatainsights.com',
-  linkedin: 'https://ca.linkedin.com/in/harpreet-singh-b42942213',
+  linkedin: 'https://www.linkedin.com/company/jitdatainsights/',
+  harpreetLinkedin: 'https://www.linkedin.com/in/harpreet-singh-b42942213/',
   simulator: 'https://baazsingh13.github.io/QuantumSimulator/',
   source: 'https://github.com/baazSingh13/QuantumSimulator',
   registry: 'https://www.bclaws.gov.bc.ca/civix/document/id/corpreg/corpreg/crpn0417fin1125'

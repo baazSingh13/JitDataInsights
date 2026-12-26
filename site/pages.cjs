@@ -160,7 +160,7 @@ function about() {
       <div>${label('Our mission')}<h2>Make real-time neural computing practical.</h2></div>
       <div><p>A model can perform well on saved recordings and still miss a deadline on a device. We prototype the full path from sensor to application to see where timing, memory and accuracy change.</p>
       <p>Our long-term goal is to bring more of that processing onto compact, low-power hardware through neuromorphic computing and digital circuit design.</p>
-      ${link('leadership.html','Meet the leadership')}</div>
+      <div class="actions">${link('leadership.html','Meet the leadership')}${link(company.linkedin,'Follow JDI Lab on LinkedIn')}</div></div>
     </div></section>
     <section class="wrap section"><div class="row-title">${label('Engineering method')}<h2>How we work</h2></div>
       <ol class="method">
@@ -190,8 +190,8 @@ function leadership() {
     <div class="wrap stacked">${profiles.map(([id,name,role,...body],i)=>`<article class="line profile" id="${id}">
       <img src="assets/${id}.webp" width="600" height="600" alt="${name}" ${i?'loading="lazy"':''}>
       <div>${label(role)}<h2>${name}</h2>${body.map(p=>`<p>${esc(p)}</p>`).join('')}
-      <div class="actions">${i?link('about.html','About the lab'):link(company.linkedin,'LinkedIn')+link('research.html','Publications')+link('projects.html','Projects')}</div></div>
-    </article>`).join('')}</div>`, profiles.map(([id,name,jobTitle])=>({'@type':'Person',name,jobTitle,image:company.base+'assets/'+id+'.webp',worksFor:{'@id':company.base+'#organization'},sameAs:id==='harpreet'?company.linkedin:undefined})));
+      <div class="actions">${i?link('about.html','About the lab'):link(company.harpreetLinkedin,'Harpreet on LinkedIn')+link('research.html','Publications')+link('projects.html','Projects')}</div></div>
+    </article>`).join('')}</div>`, profiles.map(([id,name,jobTitle])=>({'@type':'Person',name,jobTitle,image:company.base+'assets/'+id+'.webp',worksFor:{'@id':company.base+'#organization'},sameAs:id==='harpreet'?company.harpreetLinkedin:undefined})));
 }
 
 function inquiry() {
@@ -199,7 +199,7 @@ function inquiry() {
     <div class="wrap section contact-layout"><div>
       ${label('Contact JDI Lab')}<h1>Discuss a project</h1>
       <p class="lede">Tell Harpreet what you want to build, the question you’re investigating or the board you’re targeting.</p>
-      <div class="direct">${link('mailto:'+company.email,company.email,'text-link','mail')}${link(company.linkedin,'Harpreet on LinkedIn')}</div>
+      <div class="direct">${link('mailto:'+company.email,company.email,'text-link','mail')}${link(company.linkedin,'JDI Lab on LinkedIn')}${link(company.harpreetLinkedin,'Harpreet on LinkedIn')}</div>
     </div>
     <form action="https://formsubmit.co/${company.email}" method="post" accept-charset="UTF-8" id="contact-form" aria-describedby="privacy">
       <input type="hidden" name="_subject" value="New JitDataInsights website inquiry">

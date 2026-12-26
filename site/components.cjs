@@ -64,7 +64,7 @@ function footer(page) {
       <div>${logo('jdi-corporate',226,40)}<p>${esc(tagline)}</p></div>
       <div><h2>Explore</h2>${nav.slice(1,5).map(([id,title])=>link(id+'.html',title,'',false)).join('')}</div>
       <div><h2>Company</h2>${[['about','About the lab'],['leadership','Leadership'],['services','Services'],['contact','Contact']].map(([id,title])=>link(id+'.html',title,'',false)).join('')}</div>
-      <div><h2>Get in touch</h2>${link('mailto:'+company.email,company.email,'',false)}${link(company.linkedin,'Harpreet on LinkedIn','')}</div>
+      <div><h2>Get in touch</h2>${link('mailto:'+company.email,company.email,'',false)}${link(company.linkedin,'JDI Lab on LinkedIn','')}${link(company.harpreetLinkedin,'Harpreet on LinkedIn','')}</div>
     </div>
     <div class="legal"><span>© ${new Date().getUTCFullYear()} ${company.name}</span>${link('#top','Back to top','','up')}</div>
   </div></footer>`;
@@ -76,7 +76,7 @@ function document(page, content, structured=[]) {
   const title = esc(page==='index'?company.name+' | '+name:name+' | '+company.short);
   const hidden = ['404','thanks'].includes(page);
   const schema = {'@context':'https://schema.org','@graph':[
-    {'@type':'Organization','@id':company.base+'#organization', name:company.name, alternateName:company.short, url:company.base, logo:company.base+'assets/jdi-lab-512.png', slogan:tagline, email:company.email},
+    {'@type':'Organization','@id':company.base+'#organization', name:company.name, alternateName:company.short, url:company.base, logo:company.base+'assets/jdi-lab-512.png', slogan:tagline, email:company.email, sameAs:company.linkedin},
     {'@type':page==='contact'?'ContactPage':page==='about'?'AboutPage':'WebPage',url,name,description,publisher:{'@id':company.base+'#organization'}}, ...structured
   ]};
   return `<!doctype html>

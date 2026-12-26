@@ -206,6 +206,29 @@ test('product and service calls to action preselect only existing inquiry option
   assert.equal(get('textarea').value,'');
 });
 
+test('LinkedIn links identify the company and its CEO separately',t=>{
+  const lab='https://www.linkedin.com/company/jitdatainsights/';
+  const ceo='https://www.linkedin.com/in/harpreet-singh-b42942213/';
+  for(const id of Object.keys(pages)){
+    const {get}=open(t,id,'',false);
+    assert.equal(get(`footer a[href="${lab}"]`).textContent,'JDI Lab on LinkedIn',id);
+    assert.equal(get(`footer a[href="${ceo}"]`).textContent,'Harpreet on LinkedIn',id);
+    if(id==='about'||id==='contact')assert.ok(get(`main a[href="${lab}"]`),id);
+    if(id==='contact')assert.ok(get(`.direct a[href="${ceo}"]`));
+    if(id==='404'||id==='thanks')continue;
+    const graph=JSON.parse(get('script[type="application/ld+json"]').textContent)['@graph'];
+    const org=graph.find(item=>item['@type']==='Organization');
+    assert.equal(org.sameAs,lab,id);
+    if(id==='leadership'){
+      const founder=graph.find(item=>item['@type']==='Person'&&item.name==='Harpreet Singh');
+      assert.equal(founder.jobTitle,'CEO & Co-Founder');
+      assert.equal(founder.worksFor['@id'],org['@id']);
+      assert.equal(founder.sameAs,ceo);
+      assert.ok(get(`#harpreet a[href="${ceo}"]`));
+    }
+  }
+});
+
 test('the public contact address is consistent in links, structured data and the form',t=>{
   const address='contact@jitdatainsights.com';
   assert.equal(company.email,address);
