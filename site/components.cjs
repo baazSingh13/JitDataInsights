@@ -8,6 +8,8 @@ const paths = {
   down: 'M12 4v16m7-7-7 7-7-7',
   up: 'M12 20V4m7 7-7-7-7 7',
   plus: 'M5 12h14M12 5v14',
+  expand: 'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',
+  close: 'M5 5l14 14M19 5 5 19',
   play: 'M6 4v16l13-8z',
   pause: 'M8 5v14m8-14v14',
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
@@ -48,7 +50,7 @@ function header(page) {
     <nav class="wrap" aria-label="Main">
       ${logo('jdi-lab',152,35)}
       <button id="menu" hidden aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
-      <div id="navigation">${nav.map(([id,title])=>`<a href="${id}.html"${page===id?' aria-current="page"':''}>${title}</a>`).join('')}
+      <div id="navigation">${nav.map(([id,title])=>`<a href="${id}.html"${page===id?' aria-current="page"':page==='chip-design'&&id==='projects'?' aria-current="location"':''}>${title}</a>`).join('')}
         <a class="mobile-link" href="leadership.html">Leadership</a><a class="mobile-link" href="contact.html">Contact</a>
       </div>
       <a class="btn small" href="contact.html"><span>Discuss a project</span><span>Contact</span>${icon('out')}</a>
@@ -111,9 +113,9 @@ function document(page, content, structured=[]) {
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="preload" as="font" href="assets/fonts/space-grotesk.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/inter.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=06">
+  <link rel="stylesheet" href="style.css?v=07">
   <script>document.documentElement.classList.add('menu-pending')</script>
-  <script src="script.js" defer onerror="document.documentElement.classList.remove('menu-pending')"></script>
+  <script src="script.js?v=07" defer onerror="document.documentElement.classList.remove('menu-pending')"></script>
 </head>
 <body class="page-${page}">
   ${header(page)}

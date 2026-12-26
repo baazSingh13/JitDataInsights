@@ -129,8 +129,11 @@ footer .logo{width:226px}
 
 /* Editorial sections */
 .features,.split,.service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.75rem,3vw,3rem)}
+.features{grid-template-columns:repeat(3,minmax(0,1fr))}
 .feature{display:flex;flex-direction:column;align-items:start}
-.feature .photo{aspect-ratio:2.05;width:100%;border-radius:12px;overflow:hidden}
+.feature .photo{aspect-ratio:1.78;width:100%;border-radius:12px;overflow:hidden}
+.chip-pair{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:100%;gap:3px;background:var(--rule)}
+.chip-pair img{min-width:0}
 .feature img{height:100%;object-fit:cover;transition:transform .6s}
 .feature:hover img{transform:scale(1.035)}
 .feature .meta{margin:1.55rem 0 .75rem}
@@ -206,6 +209,49 @@ dd+dt{margin-top:1rem}
 .cases .flow li{gap:1.1rem}
 .cases .flow span{min-height:74px}
 .stack{margin-top:1.6rem;line-height:1.9}
+
+/* Chip layouts */
+.chip-intro,.trace-views figure{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,6rem);align-items:center}
+.chip-intro h1{font-size:clamp(3rem,5.65vw,6rem);max-width:13ch}
+.layout-figure{min-width:0}
+.layout-view{display:block;overflow:hidden;background:#0d1420;border:1px solid #304462;border-radius:12px;cursor:zoom-in}
+.layout-view:hover{border-color:var(--cyan)}
+.layout-view img{height:clamp(20rem,33vw,33rem);object-fit:contain}
+.figure-bar,.figure-bar>span:last-child{display:flex;align-items:center;gap:.55rem}
+.figure-bar{padding:.75rem 1rem;background:var(--panel);border-top:1px solid var(--rule);justify-content:space-between;font-size:.88rem;font-weight:550}
+.layout-figure figcaption{margin-top:1.35rem}
+.layout-figure figcaption h3{font-size:clamp(1.45rem,2vw,2rem)}
+.layout-figure figcaption p{margin-top:.7rem}
+.chip-intro figcaption h2{font-size:1.25rem}
+.chip-intro figcaption p{font-size:.94rem;margin-top:.4rem}
+.layer-key{display:flex;gap:.6rem 1.45rem;flex-wrap:wrap;list-style:none;padding:0;margin-top:1rem;font:500 .82rem/1.5 var(--mono)}
+.layer-key li{display:flex;align-items:center;gap:.5rem}
+.layer-key li::before{content:"";width:.72rem;height:.72rem;border-radius:2px;background:#49c8f0}
+.layer-key li:nth-child(2)::before{background:#ecb95e}
+.layer-key li:nth-child(3)::before{background:#c18cf0}
+.layer-key li:nth-child(4)::before{background:#c0d884}
+.layout-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(2rem,4vw,4rem);margin-top:2.5rem}
+.layout-pair .layout-view,.trace-views .layout-view{background:#000}
+.trace-controls{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:2rem}
+.trace-controls button,.viewer-bar button{display:grid;place-items:center;min-height:44px;padding:.5rem 1.3rem;font-size:.95rem;font-weight:550;border:1px solid #43526b;border-radius:7px}
+.trace-controls button:hover,.viewer-bar button:hover{border-color:var(--cyan)}
+.trace-controls [aria-pressed=true]{color:var(--ink);background:var(--cyan);border-color:var(--cyan)}
+.trace-views figure{margin-top:2rem}
+.trace-views figcaption{margin:0}
+.trace-views figcaption p,.chip-notes p:not(.eyebrow){font-size:1.08rem;max-width:70ch}
+.chip-notes.line{padding-bottom:var(--space)}
+html:has(#layout-viewer[open]){overflow:hidden}
+#layout-viewer{padding:0;background:var(--panel);color:var(--white);border:1px solid #43526b;border-radius:12px;width:min(96vw,1400px);max-width:none;height:94dvh;max-height:none}
+#layout-viewer[open]{display:flex;flex-direction:column}
+#layout-viewer::backdrop{background:#020711e8}
+.viewer-bar{display:flex;align-items:center;gap:.75rem;padding:.65rem 1rem}
+.viewer-bar strong{margin-right:auto;line-height:1.3}
+.viewer-bar button{white-space:nowrap}
+#viewer-close{min-width:44px;padding:0}
+.viewer-canvas{background:#000;overflow:auto;overscroll-behavior:contain;flex:1}
+.viewer-canvas:focus-visible{outline-offset:-3px}
+.viewer-canvas img{width:100%;height:100%;object-fit:contain}
+.viewer-canvas.magnified img{width:auto;height:auto;min-width:100%;margin-inline:auto}
 .service-grid{gap:0 clamp(2rem,6vw,6rem)}
 .service-grid h2{font-size:clamp(1.7rem,2.45vw,2.6rem)}
 .service-grid .line{display:flex;align-items:flex-start;flex-direction:column}
@@ -325,6 +371,12 @@ footer h2{margin-bottom:.7rem;color:#e7efff;font-size:.8rem}
   .illustrated .wrap>div{max-width:100%}
   .illustrated img{position:static;margin:1.5rem auto 0;width:100%;height:auto;max-height:330px;mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent)}
   .publication,.split,.experiment,.cases,.method,.service-grid{grid-template-columns:1fr}
+  .features,.chip-intro,.layout-pair,.trace-views figure{grid-template-columns:1fr}
+  .features{gap:2.7rem}
+  .chip-intro h1{font-size:clamp(2.55rem,10vw,4.5rem)}
+  .layout-view img{height:min(95vw,30rem)}
+  .trace-views figure{gap:1.25rem;align-items:start}
+  .trace-views figcaption{grid-row:1}
   .split,.publication{gap:1.4rem}
   .line .meta{margin-top:.75rem}
   .publication>div:first-child{display:flex;gap:1rem;align-items:center}
@@ -363,7 +415,10 @@ footer h2{margin-bottom:.7rem;color:#e7efff;font-size:.8rem}
   .areas a+a{border-top:1px solid var(--rule)}
   .areas .icon:first-child{height:1.6rem;width:1.6rem}
   .areas a{gap:1rem;font-size:1.1rem}
-  .features{grid-template-columns:1fr;gap:2.7rem}
+  .trace-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem}
+  .trace-controls button,.viewer-bar button{padding:.5rem;font-size:.84rem}
+  .viewer-bar{padding:.55rem;gap:.5rem;font-size:.9rem}
+  .layer-key{display:grid;grid-template-columns:1fr 1fr}
   .feature .meta{margin-top:1.1rem}
   .row-title{gap:.8rem;margin-bottom:1.8rem}
   .listing a{gap:.75rem;padding-block:1.4rem}

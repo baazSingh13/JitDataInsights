@@ -77,6 +77,56 @@
     });
   }
 
+  // Without scripting, every figure remains visible and links to its full image.
+  const steps = document.querySelector('.trace-controls');
+  if (steps) {
+    const buttons = [...steps.querySelectorAll('button')];
+    function choose(selected) {
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed',String(button===selected));
+        byId(button.getAttribute('aria-controls')).hidden = button!==selected;
+      }
+    }
+    for (const button of buttons) button.addEventListener('click',()=>choose(button));
+    choose(buttons[0]);
+    steps.hidden = false;
+  }
+
+  const viewer = byId('layout-viewer');
+  if (viewer && typeof viewer.showModal==='function') {
+    const canvas = viewer.querySelector('.viewer-canvas');
+    const zoom = byId('viewer-zoom');
+    function magnify(on) {
+      canvas.classList.toggle('magnified',on);
+      zoom.textContent = on?'Fit image':'Zoom in';
+      const {x,y} = canvas.firstElementChild.dataset;
+      canvas.scrollLeft = on ? canvas.scrollWidth*x-canvas.clientWidth/2 : 0;
+      canvas.scrollTop = on ? canvas.scrollHeight*y-canvas.clientHeight/2 : 0;
+    }
+    for (const link of document.querySelectorAll('.layout-view')) {
+      link.setAttribute('aria-haspopup','dialog');
+      link.addEventListener('click',event=>{
+        if (event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const image = new Image();
+        image.alt = link.querySelector('img').alt;
+        image.dataset.x = link.dataset.x;
+        image.dataset.y = link.dataset.y;
+        image.addEventListener('load',()=>{
+          if (canvas.contains(image) && canvas.classList.contains('magnified')) magnify(true);
+        });
+        image.src = link.href;
+        byId('viewer-title').textContent = link.closest('figure').querySelector('figcaption :is(h2,h3)').textContent;
+        canvas.replaceChildren(image);
+        viewer.showModal();
+        magnify(false);
+      });
+    }
+    zoom.addEventListener('click',()=>magnify(!canvas.classList.contains('magnified')));
+    byId('viewer-close').addEventListener('click',()=>viewer.close());
+    viewer.addEventListener('click',event=>{ if (event.target===viewer) viewer.close(); });
+  }
+
   const query = byId('query');
   if (query) {
     const topic = byId('topic');

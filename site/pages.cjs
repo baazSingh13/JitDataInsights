@@ -1,4 +1,4 @@
-const {company, areas, publications, projects, products, services} = require('./content.cjs');
+const {company, areas, publications, projects, products, services, chipFigures} = require('./content.cjs');
 const {esc, count, icon, link, label, contact, topics, select, subhead, figure, pipeline, document} = require('./components.cjs');
 
 function home() {
@@ -41,6 +41,12 @@ function home() {
         <p>Harpreet Singh and co-authors investigated the connections between EEG signals during two speech tasks.</p>
         <span class="text-link">Explore the publication ${icon('right')}</span>
       </a>
+      <a class="feature" href="chip-design.html">
+        <div class="photo chip-pair">${chipFigures.filter(f=>f.id==='metal-layers'||f.id==='update-detail').map(f=>chipImage(f)).join('')}</div>
+        <div class="meta">Chip design · Sky130</div><h3>Inside a learning circuit</h3>
+        <p>Explore Harpreet Singh’s KLayout and OpenROAD figures and follow a single weight from memory to the adder and back.</p>
+        <span class="text-link">Explore the layouts ${icon('right')}</span>
+      </a>
       <a class="feature" href="projects.html#inference">
         <div class="photo">${figure('silicon','Illustration of a silicon die on a circuit board')}</div>
         <div class="meta">FPGA · Engineering project</div><h3>Putting a spiking network on silicon</h3>
@@ -67,7 +73,8 @@ function technologies() {
   <div class="wrap stacked">
   ${areas.map((a,i)=>`<section id="${a.id}" class="line split">
     <div>${icon(a.icon)}<h2>${esc(a.title)}</h2><span class="meta">${esc(a.status)}</span></div>
-    <div><p>${esc(a.description)}</p><p>${esc(a.use)}</p>${link(a.link,a.label)}</div>
+    <div><p>${esc(a.description)}</p><p>${esc(a.use)}</p>
+      ${a.related?`<div class="actions">${link(a.link,a.label)}${link(...a.related)}</div>`:link(a.link,a.label)}</div>
   </section>${i===1?experiment():''}`).join('')}
   </div>`);
 }
@@ -145,6 +152,66 @@ function cases() {
         ${p.links?`<div class="actions">${p.links.map(([url,name],j)=>link(url,name,j?'text-link':'btn')).join('')}</div>`:''}
       </article>`).join('')}</div>
     </div>`);
+}
+
+function chipImage(f, immediate=false) {
+  const preview = f.id==='controller-path'?'-preview':'';
+  return `<img src="assets/chip/${f.id}${preview}.webp" width="${f.width}" height="${f.height}" alt="${esc(f.alt)}"
+    ${immediate?'fetchpriority="high"':'loading="lazy"'} decoding="async">`;
+}
+
+function layoutFigure(f, immediate=false) {
+  const heading = immediate?'h2':'h3';
+  return `<figure class="layout-figure" id="${f.id}">
+    <a class="layout-view" href="assets/chip/${f.id}.webp" aria-label="Enlarge ${esc(f.title)} in ${f.tool}"
+      data-x="${f.focus[0]}" data-y="${f.focus[1]}">
+      ${chipImage(f,immediate)}
+      <span class="figure-bar"><span class="mono">${f.tool}</span><span>Enlarge ${icon('expand')}</span></span>
+    </a>
+    <figcaption><${heading}>${esc(f.title)}</${heading}><p>${esc(f.caption)}</p></figcaption>
+  </figure>`;
+}
+
+function chipDesign() {
+  const [metals,controller,demo,...steps] = chipFigures;
+  return document('chip-design',`
+    <section class="wrap section chip-intro">
+      <div>${label('Chip design · Sky130')}<h1>Inside a learning circuit</h1>
+        <p class="lede">A neural network learns by changing the strength of its connections. In hardware, that means reading a number from memory, adjusting it and writing it back.</p>
+        <p>Harpreet Singh designed a controller that uses the timing of spikes to calculate those adjustments. This learning rule is called spike-timing-dependent plasticity (STDP).</p>
+        <div class="actions">${link('#weight-update','Follow one weight','btn','down')}${link('#layouts','Compare layouts','text-link','down')}</div>
+      </div>
+      <div>${layoutFigure(metals,true)}
+        <ul class="layer-key" aria-label="KLayout metal layer colours"><li>Metal 2</li><li>Metal 3</li><li>Metal 4</li><li>Metal 5</li></ul>
+      </div>
+    </section>
+    <section class="band" id="layouts"><div class="wrap section">
+      ${label('OpenROAD · Physical design')}<h2>Two circuits at different scales</h2>
+      <p class="lede">The controller updates weights across six layers of a spiking network. A smaller demo isolates the read, addition and write operations so you can trace a single bit.</p>
+      <div class="layout-pair">${layoutFigure(controller)}${layoutFigure(demo)}</div>
+    </div></section>
+    <section class="wrap section" id="weight-update">
+      ${label('OpenROAD · Single-weight demo')}<h2>How 89 becomes 90</h2>
+      <p class="lede">In this test, the circuit adds 1 to a 16-bit weight. Each view highlights the lowest bit, the one that tells you whether the number is odd or even.</p>
+      <div class="trace-controls" role="group" aria-label="Inspect a step in the weight update" hidden>
+        ${steps.map(f=>`<button type="button" aria-controls="${f.id}">${esc(f.step)}</button>`).join('')}
+      </div>
+      <div class="trace-views" aria-live="polite">${steps.map(f=>layoutFigure(f)).join('')}</div>
+    </section>
+    <section class="wrap line stacked chip-notes">
+      ${label('Engineering status')}<h2>What the figures show</h2>
+      <p>Harpreet used LibreLane to place and route both designs with the Sky130 process libraries. KLayout shows the geometry of the metal layers. OpenROAD highlights how signals travel between cells.</p>
+      <p>These are digital layouts and simulation results. The demo passed seven functional checks after routing. Electrical checks on signal transition times and wire loads remain open before fabrication.</p>
+      <div class="actions">${link('projects.html#chip-design','Engineering projects')}${link(contact('technical'),'Discuss the design')}</div>
+    </section>
+    <dialog id="layout-viewer" aria-labelledby="viewer-title">
+      <div class="viewer-bar">
+        <strong id="viewer-title"></strong>
+        <button type="button" id="viewer-zoom">Zoom in</button>
+        <button type="button" id="viewer-close" aria-label="Close figure" autofocus>${icon('close')}</button>
+      </div>
+      <div class="viewer-canvas" role="region" aria-label="Circuit detail" tabindex="0"></div>
+    </dialog>`);
 }
 
 function consulting() {
@@ -225,4 +292,4 @@ function message(thanks) {
     <div class="actions">${link('index.html','Back to JDI Lab','btn')}${link('contact.html',thanks?'Send another message':'Contact us')}</div></div>`);
 }
 
-module.exports = {index:home, technologies, fpga, research, projects:cases, services:consulting, about, leadership, contact:inquiry, thanks:()=>message(true), '404':()=>message(false)};
+module.exports = {index:home, technologies, fpga, research, projects:cases, 'chip-design':chipDesign, services:consulting, about, leadership, contact:inquiry, thanks:()=>message(true), '404':()=>message(false)};

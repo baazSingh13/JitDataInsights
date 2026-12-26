@@ -18,7 +18,8 @@ const pages = {
   technologies: ['Technologies', 'Explore EEG and fNIRS acquisition, neuromorphic computing, embedded AI and FPGA design. Experiment with a simulated spiking neuron.'],
   fpga: ['Products & FPGA IP', 'Compare artificial, spiking and quantum-inspired neural accelerator designs for AMD FPGAs. Discuss board compatibility, demonstrations and licensing.'],
   research: ['Research & Publications', 'Find publications by Harpreet Singh on EEG functional connectivity, inner speech and probabilistic models for network security.'],
-  projects: ['Engineering Projects', 'Explore engineering case studies in EEG game control, optical sensing, FPGA inference, circuit simulation and STM32 electronics.'],
+  projects: ['Engineering Projects', 'Explore engineering case studies in chip design, EEG game control, optical sensing, FPGA inference, circuit simulation and STM32 electronics.'],
+  'chip-design': ['Neuromorphic Chip Design', 'Explore Harpreet Singh’s Sky130 learning circuit in KLayout and OpenROAD. Follow a neural weight through the memory, adder and write register.'],
   services: ['Engineering Services', 'Work with JDI Lab on hardware acceleration, embedded firmware, scientific data acquisition, AI models and research collaborations.'],
   about: ['About the Lab', 'Learn about JitDataInsights Lab Inc., our engineering methods, our history in British Columbia and the people guiding the lab.'],
   leadership: ['Leadership', 'Meet Harpreet Singh and Gurjit Singh, the engineering and operations leaders of JitDataInsights Lab Inc.'],
@@ -40,7 +41,8 @@ const areas = [
     brief: 'Spiking networks and temporal models',
     description: 'In a spiking network, timing carries information. We model how a neuron accumulates inputs, loses charge and fires when it crosses a threshold. Digital logic simulations help us check that a hardware implementation follows the same rules.',
     use: 'We study event-based vision and time-varying neural signals. Quantum-inspired variants use mathematical update rules on conventional hardware.',
-    link: '#experiment', label: 'Try the neuron model'
+    link: '#experiment', label: 'Try the neuron model',
+    related: ['chip-design.html', 'Explore the learning circuit']
   },
   {
     id: 'fpga', icon: 'chip', title: 'FPGA acceleration', status: 'Engineering preview',
@@ -118,6 +120,14 @@ const publications = [
 
 const projects = [
   {
+    id: 'chip-design', title: 'A learning circuit for spiking networks', area: 'Chip design', state: 'Routed ASIC layout',
+    question: 'How does a circuit turn the timing of two spikes into a change in a neural connection?',
+    approach: 'Harpreet designed a controller that uses spike timing to adjust the strength of connections across six network layers. He mapped the logic to Sky130 standard cells and routed the wires between them.',
+    outcome: 'A separate, smaller circuit makes each step visible. In a simulation after routing, it read a weight of 89, added 1 and stored 90.',
+    stack: ['Verilog', 'LibreLane', 'Sky130', 'KLayout', 'OpenROAD'], flow: ['Spike history', 'Weight update', 'Memory write'],
+    links: [['chip-design.html', 'Explore the chip layouts']]
+  },
+  {
     id: 'bci', title: 'Controlling a game with EEG', area: 'Brain–computer interface', state: 'Research prototype',
     question: 'Can a continuous EEG recording drive a game that expects discrete commands?',
     approach: 'Harpreet paired visual cues with EEG samples, trained a classifier on labelled trials and connected the live output to a browser game.',
@@ -171,4 +181,43 @@ const services = [
   ['collaboration', 'link', 'Research collaboration', 'For university and industrial teams, we can define a testable question, build an experimental prototype and agree on a validation plan.']
 ];
 
-module.exports = { company, pages, areas, products, publications, projects, services };
+// Zoom centres are fractions of each export's width and height, measured from the top left.
+const chipFigures = [
+  {
+    id: 'metal-layers', tool: 'KLayout', title: 'Controller routing', width: 1800, height: 1835, focus: [.5,.5],
+    alt: 'Dense vertical cyan lines cross gold horizontal tracks and wider purple and green routes in the controller.',
+    caption: 'The colours mark four layers of metal. Wires on different layers can cross without touching.'
+  },
+  {
+    id: 'controller-path', tool: 'OpenROAD', title: 'Six-layer controller', width: 1600, height: 1631, focus: [.48,.055],
+    alt: 'OpenROAD controller view with the STDP adjustment and weight output labelled near the upper edge.',
+    caption: 'Look along the top edge for the adjustment labelled “STDP delta” and the weight output. The controller sends the updated value to external memory.'
+  },
+  {
+    id: 'demo-routing', tool: 'OpenROAD', title: 'Single-weight demo', width: 1600, height: 1720, focus: [.35,.70],
+    alt: 'Rows of cells in the smaller demo surround a highlighted route between local memory and the adder.',
+    caption: 'This separate test circuit keeps four weights in local memory. The highlighted path near the centre connects one stored bit to the arithmetic circuit and back.'
+  },
+  {
+    id: 'update-detail', tool: 'OpenROAD', title: 'The complete path', step: 'Overview', width: 1600, height: 1966, focus: [.46,.405],
+    alt: 'Close-up of the stored bit, read register, adder result and write register in the demo.',
+    caption: 'Start at “Stored bit” and follow the labels up to the adder. The return path carries the result back to the same memory location.'
+  },
+  {
+    id: 'read', tool: 'OpenROAD', title: 'Read the old weight', step: 'Read', width: 1600, height: 1720, focus: [.31,.675],
+    alt: 'Green wire running from the read register toward the adder in the demo.',
+    caption: 'The circuit reads 89 from memory. Its lowest bit is 1. The green route carries that bit from the read register to the adder.'
+  },
+  {
+    id: 'sum', tool: 'OpenROAD', title: 'Add one', step: 'Add', width: 1600, height: 1720, focus: [.35,.63],
+    alt: 'Yellow highlight at the adder output below and to the left of the centre of the demo circuit.',
+    caption: 'The yellow highlight marks the sum. Adding 1 to the lowest bit changes it from 1 to 0 and carries 1 into the next bit. The new value is 90.'
+  },
+  {
+    id: 'write', tool: 'OpenROAD', title: 'Store the result', step: 'Write', width: 1600, height: 1720, focus: [.37,.79],
+    alt: 'Cyan route descending from the write register toward the memory cells.',
+    caption: 'The cyan route carries the updated bit toward memory. The circuit writes 90 to the original address. The next simulated update reads back 90.'
+  }
+];
+
+module.exports = { company, pages, areas, products, publications, projects, services, chipFigures };

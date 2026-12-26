@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const fs=require('node:fs');
 const {JSDOM}=require('jsdom');
-const {pages, company, products, services, publications}=require('../site/content.cjs');
+const {pages, company, products, services, publications, chipFigures}=require('../site/content.cjs');
 const dist=path.join(__dirname,'../dist');
 const read=file=>fs.readFileSync(path.join(dist,file),'utf8');
 const url=id=>company.base+(id==='index'?'':id+'.html');
@@ -45,6 +45,11 @@ test('all generated pages have unique IDs, working links, accessible landmarks a
         continue;
       }
       const file=target.pathname.slice(new URL(company.base).pathname.length).replace(/\.html$/,'')||'index';
+      if(anchor.matches('.layout-view')){
+        assert.match(file,/^assets\/chip\/[a-z0-9-]+\.webp$/);
+        assert.ok(fs.statSync(path.join(dist,file)).isFile(),file);
+        continue;
+      }
       assert.ok(docs.has(file),id+' -> '+target.href);
       if(target.hash)assert.ok(docs.get(file).getElementById(target.hash.slice(1)),target.href);
     }
@@ -53,6 +58,58 @@ test('all generated pages have unique IDs, working links, accessible landmarks a
       assert.ok(fs.statSync(path.join(dist,file)).isFile(),file);
       if(el.tagName==='IMG')assert.ok(el.hasAttribute('alt'));
     }
+  }
+});
+
+test('chip figures are linked from the site and remain accessible without JavaScript',t=>{
+  for(const id of ['index','projects','technologies']){
+    assert.ok(open(t,id,'',false).get('main a[href="chip-design.html"]'),id);
+  }
+  const {document,get}=open(t,'chip-design','',false);
+  assert.equal(document.querySelectorAll('.layout-figure:not([hidden])').length,7);
+  assert.ok(get('.trace-controls').hidden);
+  for(const f of chipFigures){
+    const card=get('#'+f.id);
+    assert.equal(card.querySelector('a').href,company.base+'assets/chip/'+f.id+'.webp');
+    assert.equal(card.querySelector('img').alt,f.alt);
+    assert.ok(f.focus.every(n=>n>=0 && n<=1));
+    assert.ok(card.querySelector('figcaption').textContent.includes(f.caption));
+    assert.equal(card.querySelector('.mono').textContent,f.tool);
+    const file=fs.readFileSync(path.join(dist,'assets/chip/'+f.id+'.webp'));
+    assert.equal(file.toString('ascii',8,12),'WEBP');
+    assert.equal(file.toString('ascii',12,16),'VP8L');
+    const size=file.readUInt32LE(21);
+    assert.deepEqual([(size & 16383)+1,((size>>>14) & 16383)+1],[f.width,f.height]);
+  }
+  assert.deepEqual(fs.readdirSync(path.join(dist,'assets/chip')).sort(),
+    [...chipFigures.map(f=>f.id+'.webp'),'controller-path-preview.webp'].sort());
+});
+
+test('trace controls show the selected step and the viewer uses the full-resolution image',t=>{
+  const {document,get}=open(t,'chip-design','',false);
+  const viewer=get('#layout-viewer');
+  viewer.showModal=()=>{viewer.open=true;};
+  viewer.close=()=>{viewer.open=false;};
+  document.defaultView.eval(read('script.js'));
+  assert.equal(get('.trace-controls').hidden,false);
+  assert.equal(get('.trace-views figure:not([hidden])').id,'update-detail');
+  for(const id of ['read','sum','write','update-detail']){
+    get('.trace-controls [aria-controls="'+id+'"]').click();
+    assert.equal(get('.trace-controls [aria-pressed="true"]').getAttribute('aria-controls'),id);
+    assert.deepEqual([...document.querySelectorAll('.trace-views figure:not([hidden])')].map(f=>f.id),[id]);
+  }
+  for(const id of ['metal-layers','controller-path','update-detail']){
+    get('#'+id+' .layout-view').click();
+    assert.ok(viewer.open);
+    assert.equal(get('.viewer-canvas img').src,company.base+'assets/chip/'+id+'.webp');
+    assert.equal(get('.viewer-canvas img').alt,get('#'+id+' img').alt);
+    assert.equal(get('#viewer-title').textContent,get('#'+id+' figcaption').firstElementChild.textContent);
+    assert.equal(get('.viewer-canvas img').dataset.x,get('#'+id+' a').dataset.x);
+    assert.equal(get('#viewer-zoom').textContent,'Zoom in');
+    get('#viewer-zoom').click();
+    assert.ok(get('.viewer-canvas').classList.contains('magnified'));
+    get('#viewer-close').click();
+    assert.equal(viewer.open,false);
   }
 });
 
