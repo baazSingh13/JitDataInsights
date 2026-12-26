@@ -269,6 +269,9 @@ footer h2{margin-bottom:.7rem;color:#e7efff;font-size:.8rem}
   :root{--bar:72px;--pad:5vw}
   .bar .wrap{flex-wrap:wrap;gap:0 1.25rem}
   .bar:not(.ready){position:relative}
+  /* Reserve the collapsed menu before the deferred controls initialize. */
+  .menu-pending #navigation{display:none}
+  .menu-pending #menu[hidden]{display:grid!important;visibility:hidden}
   .bar .small{margin-left:auto}
   .logo{font-size:1.65rem;gap:.5rem}
   .logo img{width:39px;height:39px}
@@ -306,7 +309,7 @@ footer h2{margin-bottom:.7rem;color:#e7efff;font-size:.8rem}
   .hero h1{font-size:min(10vw,4.8rem);line-height:1.045}
   .hero-copy .eyebrow{margin-bottom:1.2rem}
   .hero .lede{max-width:33rem;margin-top:1.25rem}
-  .bar:not(.ready)+main .stage{padding-top:2.5rem}
+  html:not(.menu-pending) .bar:not(.ready)+main .stage{padding-top:2.5rem}
   .hero .actions{margin-top:1.55rem}
   .visual{position:relative;top:auto;left:50%;transform:translateX(-59%);width:min(140%,780px);margin-top:1rem}
   .visual .art{mask-image:linear-gradient(transparent,#000 6%,#000 88%,transparent)}

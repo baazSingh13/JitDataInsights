@@ -14,6 +14,7 @@
   }
   menu.hidden = false;
   bar.classList.add('ready');
+  document.documentElement.classList.remove('menu-pending');
   menu.addEventListener('click',()=>toggleMenu(!nav.classList.contains('open')));
   const mobile = matchMedia('(max-width: 1020px)');
   mobile.addEventListener('change',()=>{

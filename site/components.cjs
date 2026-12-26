@@ -99,7 +99,8 @@ function document(page, content, structured=[]) {
   <link rel="preload" as="font" href="assets/fonts/space-grotesk.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/inter.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+  <script>document.documentElement.classList.add('menu-pending')</script>
+  <script src="script.js" defer onerror="document.documentElement.classList.remove('menu-pending')"></script>
 </head>
 <body class="page-${page}">
   ${header(page)}
