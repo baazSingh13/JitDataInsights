@@ -43,6 +43,10 @@ If the destination address or origin changes, follow the [provider’s setup ins
 
 ## Design and rights
 
+The shared header and footer use the outlined JDI Lab logos in `assets/jdi-lab.svg` and `assets/jdi-corporate.svg`. The main heading and footer use the lines of `company.tagline`. The small favicon omits the initials for legibility. The Apple icon and the 512px organization logo use the full symbol.
+
+The public pages share a 1200 × 630 PNG at `assets/jdi-lab-preview.png` with individual page titles and descriptions. Use a fresh image filename for a new social card to avoid stale previews. Keep the public `assets/jdi-email.png` URL stable for business signatures. Do not publish the signature editor or the private kit.
+
 The site uses locally hosted Space Grotesk, Inter and IBM Plex Mono with their license files in [assets/fonts](assets/fonts). The original leadership portraits are preserved in the repository and delivered as compressed WebP files. The brain, processor and neuron images are original conceptual illustrations. The interactive voltage plot is a simplified model using arbitrary units.
 
 Copyright JitDataInsights Lab Inc. This website grants no license to the underlying accelerator designs. Keep private designs, unpublished research, customer materials, model weights and credentials out of the repository and build.

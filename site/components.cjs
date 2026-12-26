@@ -37,12 +37,16 @@ function pipeline(items) {
   return `<ol class="flow" aria-label="Conceptual processing stages">${items.map((item,i)=>`<li>${i?icon('right'):''}<span>${esc(item)}</span></li>`).join('')}</ol>`;
 }
 const nav = [['index','Home'],['technologies','Technologies'],['fpga','FPGA IP'],['research','Research'],['projects','Projects'],['services','Services'],['about','About']];
-const logo = `<a class="logo" href="index.html" aria-label="JDI Lab home"><img src="assets/favicon.svg" alt="" width="43" height="43">JDI Lab</a>`;
+const tagline = company.tagline.join(' ');
+const preview = company.base+'assets/jdi-lab-preview.png';
+const previewAlt = esc(`${company.short} — ${tagline} Neurotechnology, embedded AI and FPGA.`);
+const logo = (file, width, height) =>
+  `<a class="logo" href="index.html" aria-label="JDI Lab home"><img src="assets/${file}.svg" alt="" width="${width}" height="${height}"></a>`;
 function header(page) {
   return `<a href="#main" class="skip">Skip to content</a>
   <header class="bar">
     <nav class="wrap" aria-label="Main">
-      ${logo}
+      ${logo('jdi-lab',152,35)}
       <button id="menu" hidden aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
       <div id="navigation">${nav.map(([id,title])=>`<a href="${id}.html"${page===id?' aria-current="page"':''}>${title}</a>`).join('')}
         <a class="mobile-link" href="leadership.html">Leadership</a><a class="mobile-link" href="contact.html">Contact</a>
@@ -57,7 +61,7 @@ function footer(page) {
   </div></aside>`}
   <footer><div class="wrap">
     <div class="footgrid">
-      <div>${logo}<p>Connecting neuroscience, artificial intelligence and hardware.</p></div>
+      <div>${logo('jdi-corporate',226,40)}<p>${esc(tagline)}</p></div>
       <div><h2>Explore</h2>${nav.slice(1,5).map(([id,title])=>link(id+'.html',title,'',false)).join('')}</div>
       <div><h2>Company</h2>${[['about','About the lab'],['leadership','Leadership'],['services','Services'],['contact','Contact']].map(([id,title])=>link(id+'.html',title,'',false)).join('')}</div>
       <div><h2>Get in touch</h2>${link('mailto:'+company.email,company.email,'',false)}${link(company.linkedin,'Harpreet on LinkedIn','')}</div>
@@ -72,7 +76,7 @@ function document(page, content, structured=[]) {
   const title = esc(page==='index'?company.name+' | '+name:name+' | '+company.short);
   const hidden = ['404','thanks'].includes(page);
   const schema = {'@context':'https://schema.org','@graph':[
-    {'@type':'Organization','@id':company.base+'#organization', name:company.name, alternateName:company.short, url:company.base, logo:company.base+'assets/favicon.svg', email:company.email},
+    {'@type':'Organization','@id':company.base+'#organization', name:company.name, alternateName:company.short, url:company.base, logo:company.base+'assets/jdi-lab-512.png', slogan:tagline, email:company.email},
     {'@type':page==='contact'?'ContactPage':page==='about'?'AboutPage':'WebPage',url,name,description,publisher:{'@id':company.base+'#organization'}}, ...structured
   ]};
   return `<!doctype html>
@@ -87,18 +91,27 @@ function document(page, content, structured=[]) {
   <meta name="referrer" content="strict-origin-when-cross-origin">
   ${hidden?'<meta name="robots" content="noindex">':`<link rel="canonical" href="${url}">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="${company.name}">
+  <meta property="og:site_name" content="${company.short}">
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${url}">
-  <meta property="og:image" content="${company.base}assets/social.jpg">
-  <meta property="og:image:alt" content="Concept illustration of a brain connected to a silicon chip">
+  <meta property="og:image" content="${preview}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${previewAlt}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${title}">
+  <meta name="twitter:description" content="${esc(description)}">
+  <meta name="twitter:image" content="${preview}">
+  <meta name="twitter:image:alt" content="${previewAlt}">
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>`}
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
+  <link rel="icon" href="assets/favicon.svg?v=06" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="preload" as="font" href="assets/fonts/space-grotesk.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/inter.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=06">
   <script>document.documentElement.classList.add('menu-pending')</script>
   <script src="script.js" defer onerror="document.documentElement.classList.remove('menu-pending')"></script>
 </head>

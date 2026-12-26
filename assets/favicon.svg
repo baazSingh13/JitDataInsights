@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
-  <defs><linearGradient id="s" x2=".95" y2=".6"><stop stop-color="#53faff"/><stop offset=".56" stop-color="#00d9ff"/><stop offset="1" stop-color="#8584ff"/></linearGradient></defs>
-  <g stroke="url(#s)" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M3 22 13.5 11.5 24 22 34.5 11.5 45 22"/>
-    <path d="M3 29 13.5 18.5 24 29 34.5 18.5 45 29"/>
-    <path d="M3 36 13.5 25.5 24 36 34.5 25.5 45 36"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="JDI Lab"><title>JDI Lab</title><desc>JDI Lab</desc>
+<g aria-label="" transform="translate(0 0) scale(0.0625 0.0625)">
+<rect x="0" y="0" width="512" height="512" fill="#050B18"/>
+<g aria-label="JDI" transform="translate(42 75.8833) scale(0.8917 0.8917)">
+<path fill="#00D9FF" d="M218 52 C209 -12 115 -13 98 38 C25 30 3 96 22 142 Q44 171 94 124 C125 95 166 103 179 134 C137 113 111 153 81 184 Q54 210 14 195 C-17 259 19 311 58 319 C84 399 180 429 218 360 Z"/>
+<path fill="#805CFF" d="M260 20 H350 L413 83 V99 H480 V144 H413 V182 H480 V227 H413 V265 H480 V310 H413 V322 L367 368 H260 Z"/>
+</g>
+</g>
 </svg>

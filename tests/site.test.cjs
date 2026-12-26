@@ -49,7 +49,7 @@ test('all generated pages have unique IDs, working links, accessible landmarks a
       if(target.hash)assert.ok(docs.get(file).getElementById(target.hash.slice(1)),target.href);
     }
     for(const el of doc.querySelectorAll('img,script[src],link:not([rel="canonical"])')){
-      const file=el.getAttribute('src')||el.getAttribute('href');
+      const file=new URL(el.src||el.href).pathname;
       assert.ok(fs.statSync(path.join(dist,file)).isFile(),file);
       if(el.tagName==='IMG')assert.ok(el.hasAttribute('alt'));
     }
@@ -68,15 +68,64 @@ test('search metadata, social images and sitemap include only public content pag
     const entry='<loc>'+url(id)+'</loc>';
     if(['404','thanks'].includes(id)){
       assert.equal(get('meta[name=robots]').content,'noindex');
+      assert.equal(get('meta[property="og:image"],meta[name="twitter:image"]'),null);
       assert.ok(!sitemap.includes(entry));
     }else{
       assert.equal(get('link[rel=canonical]').href,url(id));
       assert.equal(get('meta[property="og:url"]').content,url(id));
       assert.equal(get('meta[property="og:title"]').content,document.title);
-      assert.equal(get('meta[property="og:image"]').content,company.base+'assets/social.jpg');
+      const image=company.base+'assets/jdi-lab-preview.png';
+      assert.equal(get('meta[property="og:image"]').content,image);
+      assert.equal(get('meta[property="og:image:type"]').content,'image/png');
+      assert.equal(get('meta[property="og:image:width"]').content,'1200');
+      assert.equal(get('meta[property="og:image:height"]').content,'630');
+      assert.equal(get('meta[name="twitter:image"]').content,image);
+      assert.equal(get('meta[name="twitter:card"]').content,'summary_large_image');
+      assert.equal(get('meta[name="twitter:title"]').content,document.title);
+      assert.equal(get('meta[name="twitter:description"]').content,get('meta[name="description"]').content);
+      assert.equal(get('meta[property="og:image:alt"]').content,get('meta[name="twitter:image:alt"]').content);
+      assert.match(get('meta[name="twitter:image:alt"]').content,/Where Neuroscience Meets Silicon/);
       assert.ok(sitemap.includes(entry));
-      assert.equal(JSON.parse(get('script[type="application/ld+json"]').textContent)['@graph'][0].name,company.name);
+      const org=JSON.parse(get('script[type="application/ld+json"]').textContent)['@graph'][0];
+      assert.equal(org.name,company.name);
+      assert.equal(org.slogan,company.tagline.join(' '));
+      assert.equal(org.logo,company.base+'assets/jdi-lab-512.png');
     }
+  }
+});
+
+test('JDI Lab artwork, home links and icons appear on every page',t=>{
+  for(const id of Object.keys(pages)){
+    const {get}=open(t,id,'',false);
+    for(const [tag,asset] of [['header','jdi-lab'],['footer','jdi-corporate']]){
+      const home=get(tag+' .logo');
+      assert.equal(home.href,company.base+'index.html',id);
+      assert.equal(home.getAttribute('aria-label'),'JDI Lab home');
+      assert.equal(home.querySelector('img').src,company.base+'assets/'+asset+'.svg');
+      assert.equal(home.textContent.trim(),'');
+    }
+    const slogan='Where Neuroscience Meets Silicon.';
+    assert.equal(get('footer p').textContent,slogan);
+    if(id==='index')assert.equal(get('h1').textContent,slogan);
+    assert.equal(get('link[rel=icon][sizes=any]').href.split('?')[0],company.base+'assets/favicon.svg');
+    assert.equal(get('link[href="favicon.ico"]').rel,'icon');
+    assert.equal(get('link[rel=apple-touch-icon]').href,company.base+'assets/apple-touch-icon.png');
+  }
+});
+
+test('published brand images match the browser, email and sharing dimensions',()=>{
+  for(const [name,w,h] of [['jdi-lab-preview',1200,630],['jdi-lab-512',512,512],['apple-touch-icon',180,180],['jdi-email',144,144]]){
+    const png=fs.readFileSync(path.join(dist,'assets',name+'.png'));
+    assert.equal(png.toString('ascii',1,4),'PNG',name);
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[w,h],name);
+  }
+  const ico=fs.readFileSync(path.join(dist,'favicon.ico'));
+  assert.equal(ico.readUInt16LE(2),1);
+  assert.deepEqual(Array.from({length:ico.readUInt16LE(4)},(_,i)=>ico[6+16*i]),[16,32,48,64]);
+  for(const name of ['jdi-lab','jdi-corporate','jdi-traces','favicon']){
+    const source=read('assets/'+name+'.svg');
+    assert.match(source,/<svg[^>]+viewBox=/,name);
+    assert.doesNotMatch(source,/<(script|image|foreignObject)\b/i,name);
   }
 });
 
@@ -201,5 +250,6 @@ test('native form validation, reply email, spam protection and confirmation dest
 test('publication directory does not include source code, owner notes or developer files',()=>{
   const files=fs.readdirSync(dist,{recursive:true}).map(String);
   assert.deepEqual(files.filter(file=>/^((node_modules|site|tools|tests)(\/|$)|\.)|\.(md|cjs|pem|lic|docx)$/.test(file)),[]);
-  assert.ok(files.includes('assets/social.jpg'));
+  assert.ok(files.includes('assets/jdi-lab-preview.png'));
+  assert.ok(!files.includes('assets/social.jpg'));
 });

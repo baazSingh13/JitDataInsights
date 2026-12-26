@@ -12,7 +12,7 @@ function home() {
     <div class="wrap stage">
       <div class="hero-copy">
         ${label(company.name)}
-        <h1>Engineering<br> Intelligence from<br> <span>Neurons to Silicon.</span></h1>
+        <h1>${esc(company.tagline[0])}<br> ${esc(company.tagline[1])}<br> <span>${esc(company.tagline[2])}</span></h1>
         <p class="lede">We build neural interfaces, embedded AI systems and FPGA accelerators that bring brain research into real-time devices.</p>
         <div class="actions">${link('technologies.html','Explore technologies','btn')}${link('research.html','Explore research','btn secondary','out')}</div>
       </div>

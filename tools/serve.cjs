@@ -5,7 +5,7 @@ const {build,output} = require('./build.cjs');
 const {company} = require('../site/content.cjs');
 const manifest = build();
 const prefix = new URL(company.base).pathname;
-const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8','.xml':'application/xml'};
+const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.ico':'image/x-icon','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8','.xml':'application/xml'};
 const port = Number(process.env.PORT || 8765);
 http.createServer((req,res)=>{
   if (!['HEAD','GET'].includes(req.method)) {res.writeHead(405,{Allow:'GET, HEAD'});return res.end();}

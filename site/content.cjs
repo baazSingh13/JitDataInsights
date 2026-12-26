@@ -2,6 +2,7 @@
 const company = {
   name: 'JitDataInsights Lab Inc.',
   short: 'JDI Lab',
+  tagline: ['Where', 'Neuroscience', 'Meets Silicon.'],
   base: 'https://jitdatainsights.com/',
   email: 'contact@jitdatainsights.com',
   linkedin: 'https://ca.linkedin.com/in/harpreet-singh-b42942213',

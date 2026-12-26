@@ -6,7 +6,12 @@ const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist');
 
 function build() {
-  const files = ['script.js','style.css','assets/favicon.svg','assets/social.jpg','assets/harpreet.webp','assets/gurjit.webp'];
+  const files = [
+    'script.js','style.css','favicon.ico','assets/favicon.svg','assets/apple-touch-icon.png',
+    'assets/jdi-lab.svg','assets/jdi-corporate.svg','assets/jdi-traces.svg',
+    'assets/jdi-lab-preview.png','assets/jdi-lab-512.png','assets/jdi-email.png',
+    'assets/harpreet.webp','assets/gurjit.webp'
+  ];
   for (const name of ['cortex','neuron','silicon']) files.push(`assets/${name}.webp`, `assets/${name}-sm.webp`);
   for (const name of ['inter','space-grotesk','ibm-plex-mono']) files.push(`assets/fonts/${name}.woff2`, `assets/fonts/${name}.txt`);
   const urls = Object.keys(pages).filter(id=>!['404','thanks'].includes(id)).map(id=>company.base+(id==='index'?'':id+'.html'));
