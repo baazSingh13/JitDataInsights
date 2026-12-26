@@ -1,6 +1,6 @@
-# JitDataInsights website
+# JitDataInsights Lab Inc. website
 
-Company website for neural AI, brain-computer interface research, embedded systems, AI agents and FPGA accelerator IP. The FPGA section is an engineering preview: it does not offer an encrypted product download or claim completed commercial qualification.
+Company website for neurotechnology, embedded AI, custom AI agents and FPGA accelerator IP. The research section highlights Harpreet Singh’s academic publications, EEG game prototype and public Quantum Simulator. The FPGA section remains an engineering preview, with hardware qualification and availability handled by inquiry.
 
 The original dark visual identity, neural illustration and leadership profiles are retained. See [REVIEW.md](REVIEW.md) for corrections, evidence and remaining deployment work.
 
@@ -23,13 +23,13 @@ npm ci
 npm run check
 ```
 
-This checks JavaScript syntax, runs 6 DOM regression tests for navigation, accessibility fallbacks and the email form, and builds `dist/`. Tests do not send email or make external requests. `npm ci` needs internet on its first run; later tests use the installed local dependencies. Supported test runtimes are Node 22.22.2+, 24.15+ or 26+ as specified in `package.json`.
+This checks JavaScript syntax, runs 8 DOM regression tests for navigation, accessibility fallbacks, research links, social metadata and the email form, and builds `dist/`. Tests do not send email or make external requests. `npm ci` needs internet on its first run. Later tests use the installed local dependencies. Supported test runtimes are Node 22.22.2+, 24.15+ or 26+ as specified in `package.json`.
 
 `npm run build` regenerates only `dist/`, using an explicit list of 11 public files. It excludes Git metadata, tests, dependency folders, internal review notes and the unused background image. The existing GitHub Pages workflow now builds and publishes `dist/` when `main` changes. The public site is https://baazsingh13.github.io/JitDataInsights/.
 
 ## Website messages delivered by email
 
-Visitors type their name, email address and message, then select **Send Message**. The form posts over HTTPS to FormSubmit, which relays the inquiry to **workwithharpreetsingh@gmail.com**. The visitor does not need to open their email app. Project, FPGA integration and partnership buttons lead to the form. A direct email link remains as an alternative.
+Visitors type their name, email address and message, then select **Send Message**. The form posts over HTTPS to FormSubmit, which relays the inquiry to **workwithharpreetsingh@gmail.com**. The visitor does not need to open their email app. Project, FPGA integration and collaboration buttons lead to the form. A direct email link remains as an alternative.
 
 The form uses native browser validation and works without JavaScript. FormSubmit handles the spam check, then redirects to `thanks.html` on the public website. Its default reCAPTCHA remains enabled and an additional honeypot is included. There are no CC recipients or automatic replies to visitors. The visitor's `email` field supplies Reply-To so Harpreet can reply from his inbox. If the production URL changes, update the form's absolute `_next` URL too.
 

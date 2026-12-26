@@ -41,6 +41,33 @@ test('all local links/assets resolve and the page has unique headings and IDs', 
   }
 });
 
+test('research is reachable without JavaScript and links to public work', t => {
+  const dom = new JSDOM(html);
+  t.after(() => dom.window.close());
+  const { document } = dom.window;
+  for (const selector of ['#primary-navigation', '.hero-actions']) {
+    assert.ok(document.querySelector(`${selector} a[href="#research"]`));
+  }
+  const research = document.getElementById('research');
+  assert.ok(research.querySelector('h2').id === research.getAttribute('aria-labelledby'));
+  const links = Array.from(research.querySelectorAll('a'), a => a.href);
+  assert.ok(links.includes('https://doi.org/10.1007/978-3-032-34564-6_7'));
+  assert.ok(links.includes('https://baazsingh13.github.io/QuantumSimulator/'));
+  assert.ok(links.includes('https://www.scitepress.org/PublishedPapers/2024/127944/'));
+  assert.ok(links.every(link => link.startsWith('https://')));
+});
+
+test('social metadata uses the published GitHub Pages base and local artwork', t => {
+  const { document } = setup(t);
+  const base = document.querySelector('link[rel="canonical"]').href;
+  const meta = key => document.querySelector(`meta[property="og:${key}"]`).content;
+  assert.equal(base, 'https://baazsingh13.github.io/JitDataInsights/');
+  assert.equal(meta('url'), base);
+  assert.equal(meta('title'), document.title);
+  assert.equal(meta('image'), new URL(document.querySelector('.hero-art').getAttribute('src'), base).href);
+  assert.ok(meta('image:alt').trim());
+});
+
 test('mobile navigation exposes state, closes with Escape and restores focus', t => {
   const { document, window } = setup(t);
   const button = document.querySelector('.mobile-menu-btn');

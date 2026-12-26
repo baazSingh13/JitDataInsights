@@ -5,7 +5,6 @@
 }
 
 .neural-sync-container {
-    margin-top: 6rem;
     background: radial-gradient(circle at center, rgba(5, 5, 5, 0) 0%, rgba(0, 0, 0, 0.8) 100%), #050505;
     border-top: 1px solid var(--glass-border);
     border-bottom: 1px solid var(--glass-border);
@@ -15,9 +14,9 @@
     width: 100%;
     border-radius: 24px;
     overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    container-type: inline-size;
 }
 
 /* Atmospheric Vignette */
@@ -56,7 +55,7 @@
     left: 15%;
     top: 50%;
     transform: translate(-50%, -50%);
-    width: clamp(90px, 24vw, 260px);
+    width: clamp(80px, 27%, 220px);
     height: auto;
     z-index: 2;
     display: flex;
@@ -81,7 +80,7 @@
     top: 50%;
     transform: translate(-50%, -50%);
     width: 100px;
-    height: 280px;
+    height: min(90%, 280px);
     background: rgba(10, 10, 12, 0.85);
     border: 1px solid rgba(0, 240, 255, 0.4);
     border-radius: 12px;
@@ -102,6 +101,7 @@
     color: var(--accent-cyan);
     letter-spacing: 3px;
     writing-mode: vertical-rl;
+    white-space: nowrap;
     text-orientation: mixed;
     transform: rotate(180deg);
 }
@@ -145,9 +145,7 @@
 }
 
 .sync-overlay {
-    position: absolute;
-    bottom: 2rem;
-    left: 2rem;
+    padding: 0 1.5rem 1.5rem;
     z-index: 10;
 }
 
@@ -222,13 +220,14 @@
 
 
 .motion-toggle { display: inline-block; margin-top: .65rem; padding: .5rem .85rem; border: 1px solid var(--glass-border-bright); border-radius: 30px; background: #121a20; color: var(--text-primary); font: inherit; font-size: .8rem; cursor: pointer; }
-.sync-overlay { max-width: calc(100% - 3rem); }
 .sync-status { font-size: .8rem; opacity: 1; }
 .sync-status::before { flex-shrink: 0; }
 @media (max-width: 800px) {
-    .neural-sync-container { margin-top: 3rem; height: 360px; }
+    .neural-sync-container { height: 360px; }
+}
+@container (max-width: 800px) {
     #opto-coupler-device { width: 55px; height: 210px; top: 43%; }
     .brain-node { top: 43%; }
-    .sync-overlay { left: 1rem; bottom: 1rem; max-width: calc(100% - 2rem); }
+    .sync-overlay { padding: 0 1rem 1rem; }
     .opto-label { font-size: .6rem; letter-spacing: 2px; }
 }
