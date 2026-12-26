@@ -178,20 +178,20 @@ function about() {
 
 function leadership() {
   const profiles = [
-    ['harpreet','Harpreet Singh','CEO & Co-Founder',
+    ['harpreet','Harpreet Singh','CEO & Co-Founder',{src:'assets/harpreet.webp?v=2',size:1254},
       'Harpreet leads the lab’s technical work in embedded AI, FPGA acceleration and neural interfaces. His 13+ years in electronics and software include board design, firmware and broadcast control systems.',
       'He is a research assistant and PhD student in computational behavioural neuroscience at the University of Lethbridge. His projects include combined EEG and fNIRS recording, a brain-controlled game and spiking neural networks on FPGAs.',
       'He earned an MSc in Computer Science from the University of Regina in 2024, where he studied how probabilistic models can detect network intrusions.'],
-    ['gurjit','Gurjit Singh','Director',
+    ['gurjit','Gurjit Singh','Director',{src:'assets/gurjit.webp',size:600},
       'Gurjit oversees operations at JitDataInsights Lab Inc. He supports the engineering team as it develops research ideas into hardware and software prototypes.']
   ];
   return document('leadership',`
     ${subhead('People','Leadership','Meet the people responsible for engineering and operations at JDI Lab.')}
-    <div class="wrap stacked">${profiles.map(([id,name,role,...body],i)=>`<article class="line profile" id="${id}">
-      <img src="assets/${id}.webp" width="600" height="600" alt="${name}" ${i?'loading="lazy"':''}>
+    <div class="wrap stacked">${profiles.map(([id,name,role,photo,...body],i)=>`<article class="line profile" id="${id}">
+      <img src="${photo.src}" width="${photo.size}" height="${photo.size}" alt="${name}" ${i?'loading="lazy"':''}>
       <div>${label(role)}<h2>${name}</h2>${body.map(p=>`<p>${esc(p)}</p>`).join('')}
       <div class="actions">${i?link('about.html','About the lab'):link(company.harpreetLinkedin,'Harpreet on LinkedIn')+link('research.html','Publications')+link('projects.html','Projects')}</div></div>
-    </article>`).join('')}</div>`, profiles.map(([id,name,jobTitle])=>({'@type':'Person',name,jobTitle,image:company.base+'assets/'+id+'.webp',worksFor:{'@id':company.base+'#organization'},sameAs:id==='harpreet'?company.harpreetLinkedin:undefined})));
+    </article>`).join('')}</div>`, profiles.map(([id,name,jobTitle,photo])=>({'@type':'Person',name,jobTitle,image:company.base+photo.src,worksFor:{'@id':company.base+'#organization'},sameAs:id==='harpreet'?company.harpreetLinkedin:undefined})));
 }
 
 function inquiry() {

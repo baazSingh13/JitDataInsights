@@ -206,6 +206,19 @@ test('product and service calls to action preselect only existing inquiry option
   assert.equal(get('textarea').value,'');
 });
 
+test('leadership portraits match the person shown and their structured data',t=>{
+  const {get}=open(t,'leadership','',false);
+  const graph=JSON.parse(get('script[type="application/ld+json"]').textContent)['@graph'];
+  for(const [id,name,size] of [['harpreet','Harpreet Singh',1254],['gurjit','Gurjit Singh',600]]){
+    const img=get(`#${id} img`);
+    const person=graph.find(item=>item['@type']==='Person'&&item.name===name);
+    assert.equal(img.alt,name);
+    assert.equal(new URL(img.src).pathname,`/assets/${id}.webp`);
+    assert.deepEqual([img.width,img.height],[size,size]);
+    assert.equal(person.image,img.src);
+  }
+});
+
 test('LinkedIn links identify the company and its CEO separately',t=>{
   const lab='https://www.linkedin.com/company/jitdatainsights/';
   const ceo='https://www.linkedin.com/in/harpreet-singh-b42942213/';
