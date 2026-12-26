@@ -399,8 +399,11 @@ footer h2{margin-bottom:.7rem;color:#e7efff;font-size:.8rem}
   .hero .actions{gap:.4rem}
 }
 @media(prefers-reduced-motion:no-preference){
-  @view-transition{navigation:auto}
-  ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+  main{animation:page-in .22s ease-out}
+  @keyframes page-in{
+    from{opacity:.85;transform:translateY(4px)}
+    to{opacity:1;transform:none}
+  }
 }
 @media(prefers-reduced-motion:reduce){
   :root{scroll-behavior:auto}
