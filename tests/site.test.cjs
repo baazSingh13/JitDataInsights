@@ -202,7 +202,12 @@ test('JDI Lab artwork, home links and icons appear on every page',t=>{
     }
     const slogan='Where Neuroscience Meets Silicon.';
     assert.equal(get('footer p').textContent,slogan);
-    if(id==='index')assert.equal(get('h1').textContent,slogan);
+    if(id==='index'){
+      assert.equal(get('.lab-research h2').textContent,slogan);
+      assert.equal(get('h1').textContent,'FPGA engineering & embedded AI');
+      assert.ok(get('.lab-research .visual .hotspot'));
+      assert.ok(get('.engineering-hero a[href="chip-design.html"] img[src="assets/chip/metal-layers.webp"]'));
+    }
     assert.equal(get('link[rel=icon][sizes=any]').href.split('?')[0],company.base+'assets/favicon.svg');
     assert.equal(get('link[href="favicon.ico"]').rel,'icon');
     assert.equal(get('link[rel=apple-touch-icon]').href,company.base+'assets/apple-touch-icon.png');
@@ -289,7 +294,7 @@ test('simulated spiking responds to drive and leak and resets to the original tr
 
 test('product and service calls to action preselect only existing inquiry options',t=>{
   const {document}=open(t,'fpga');
-  const calls=[...document.querySelectorAll('.product a'),...open(t,'services').document.querySelectorAll('.service-grid a')];
+  const calls=[...document.querySelectorAll('.product a'),...open(t,'services').document.querySelectorAll('.service-grid a[href^="contact.html?"]')];
   assert.equal(calls.length,products.length*3+services.length);
   for(const a of calls){
     const target=new URL(a.href);
@@ -300,6 +305,115 @@ test('product and service calls to action preselect only existing inquiry option
   const {get}=open(t,'contact','?topic=unknown&design=bad&message=forged');
   assert.equal(get('[name=category]').value,'General inquiry');
   assert.equal(get('textarea').value,'');
+});
+
+test('homepage presents services and engineering evidence before the research feature',t=>{
+  const {document,get}=open(t,'index','',false);
+  assert.ok(get('#home a[href="contact.html"]'));
+  assert.ok(get('#home a[href="projects.html"]'));
+  assert.ok(get('#services a[href="services.html"]'));
+  assert.deepEqual([...document.querySelectorAll('.service-links a')].map(a=>a.hash),['#hardware','#asic','#firmware']);
+  const sections=[...document.querySelectorAll('main > section, main > nav')];
+  assert.deepEqual(sections.slice(0,6).map(s=>s.id),['home','services','projects','fpga-ip','technologies','research']);
+  assert.equal(get('#projects .feature').getAttribute('href'),'projects.html#inference');
+  assert.ok(get('#research a[href="technologies.html#experiment"]'));
+  assert.ok(get('#research a[href="research.html#speech"]'));
+  assert.ok(get('#mission a[href="leadership.html"]'));
+  assert.ok(get('.invite a[href="contact.html"]'));
+});
+
+test('all seven services lead to public examples and back to the matching inquiry',t=>{
+  const servicesPage=open(t,'services','',false), cases=open(t,'projects','',false);
+  const expected={hardware:'inference',asic:'chip-design',firmware:'stm32',ai:'bci',
+    sensing:'recording',automation:'dataset',collaboration:'simulator'};
+  const records=JSON.parse(servicesPage.get('script[type="application/ld+json"]').textContent)['@graph']
+    .filter(item=>item['@type']==='Service');
+  assert.equal(records.length,Object.keys(expected).length);
+  assert.equal(services.length,records.length);
+  for(const [id,example] of Object.entries(expected)){
+    const section=servicesPage.get('#'+id);
+    assert.equal(section.querySelectorAll('a').length,2);
+    assert.ok(section.querySelector('.scope').textContent.length>35);
+    const project=section.querySelector('a[href^="projects.html"]');
+    assert.equal(project.href,company.base+'projects.html#'+example);
+    const direct=section.querySelector('a[href^="contact.html"]');
+    const fromProject=cases.get('#'+example+' a[href^="contact.html"]');
+    assert.equal(fromProject.href,direct.href);
+    assert.equal(fromProject.search,'?topic='+id);
+    const heading=section.querySelector('h2').textContent;
+    assert.equal(open(t,'contact',fromProject.search).get('select[name=category]').value,heading);
+    const record=records.find(r=>r.url===company.base+'services.html#'+id);
+    assert.equal(record.name,heading);
+    assert.equal(record.description,section.querySelector('p').textContent);
+    assert.equal(record.provider['@id'],company.base+'#organization');
+  }
+});
+
+test('project header follows a visible selected case and clears stale or invalid topics',t=>{
+  const {document,window,get}=open(t,'projects','#inference');
+  let active;
+  window.IntersectionObserver=class {
+    constructor(callback){this.notify=isIntersecting=>callback([{isIntersecting}],this);}
+    observe(article){this.article=article;active=this;}
+    disconnect(){active=null;}
+  };
+  assert.ok(get('script[src^="project-inquiries.js"]'));
+  window.eval(read('project-inquiries.js'));
+  const check=topic=>{
+    const links=document.querySelectorAll('header .btn,header a.mobile-link[href^="contact"],.invite a');
+    assert.equal(links.length,3);
+    for(const link of links)assert.equal(link.getAttribute('href'),'contact.html'+(topic?'?topic='+topic:''));
+  };
+  const navigate=hash=>{
+    window.history.replaceState(null,'',hash);
+    window.dispatchEvent(new window.HashChangeEvent('hashchange'));
+  };
+  assert.equal(active.article.id,'inference');
+  check('hardware');
+  active.notify(false);
+  check();
+  active.notify(true);
+  check('hardware');
+  const first=active;
+  navigate('#chip-design');
+  first.notify(false);
+  check('asic');
+  navigate('#navigation');
+  check();
+  navigate('#missing?topic=hardware');
+  check();
+  assert.ok(get('#inference a[href="contact.html?topic=hardware"]'));
+  assert.equal(open(t,'index').get('script[src^="project-inquiries.js"]'),null);
+});
+
+test('optional project context reaches the form without adding requirements or trusting URL values',t=>{
+  for(const interactive of [true,false]){
+    const {window,get}=open(t,'contact','?topic=asic&platform=ignored&timeline=ignored&region=ignored',interactive);
+    const form=get('#contact-form');
+    form.elements.name.value='Test visitor';
+    form.elements.email.value='test@example.com';
+    form.elements.message.value='Assess a hardware prototype';
+    assert.ok(form.checkValidity());
+    for(const [key,value] of Object.entries({platform:'Artix-7',timeline:'Next quarter',region:'Canada'})){
+      const field=form.elements[key];
+      assert.equal(field.required,false);
+      assert.equal(field.value,'');
+      assert.ok(field.maxLength>0 && field.labels.length);
+      field.value=value;
+    }
+    let submission;
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      submission=new window.FormData(form);
+    });
+    form.requestSubmit();
+    assert.equal(submission.get('platform'),'Artix-7');
+    assert.equal(submission.get('region'),'Canada');
+    assert.equal(submission.get('timeline'),'Next quarter');
+    assert.equal(submission.get('_next'),company.base+'thanks.html');
+    assert.equal(submission.get('_honey'),'');
+    if(interactive)assert.equal(submission.has('design'),false);
+  }
 });
 
 test('chip inquiries retain their topic and never send a stale FPGA selection',t=>{
@@ -367,7 +481,8 @@ test('the public contact address is consistent in links, structured data and the
   for(const id of Object.keys(pages)){
     const {document,get}=open(t,id,'',false);
     const links=[...document.querySelectorAll('a[href^="mailto:"]')];
-    assert.equal(links.length,id==='contact'?2:1,id);
+    assert.equal(links.length,['contact','index','services'].includes(id)?2:1,id);
+    if(['index','services'].includes(id))assert.ok(get('.invite a[href^="mailto:"]'),id);
     assert.ok(get('footer a[href^="mailto:"]'),id);
     for(const link of links){
       assert.equal(link.href,'mailto:'+address,id);

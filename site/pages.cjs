@@ -2,24 +2,104 @@ const {company, pillars, supportingAreas, neuronRule, publications, projects, pr
 const {esc, count, icon, link, label, contact, topics, select, subhead, figure, pipeline, document} = require('./components.cjs');
 
 function home() {
-  const recent = publications[0];
+  const controller = chipFigures.find(f=>f.id==='metal-layers');
+  const overview = services.filter(s=>s.summary);
+  return document('index',`
+  <section id="home" class="engineering-hero">
+    <div class="wrap hardware-intro">
+      <div>
+        ${label(company.name+' · Canada')}
+        <h1>FPGA engineering <span>&amp; embedded AI</span></h1>
+        <p class="lede">We help engineering teams run neural networks on FPGAs, prototype sensor electronics and develop firmware for embedded systems.</p>
+        <div class="actions">${link('contact.html','Discuss a project','btn','out')}${link('projects.html','View projects','btn secondary')}</div>
+      </div>
+      <div class="layout-field">
+        <a class="layout-sample" href="chip-design.html" aria-label="Explore the routed Sky130 ASIC layout in KLayout">
+          <div class="drawing">${chipImage(controller,true)}</div>
+          <div class="sample-caption"><span class="mono">KLayout</span><span>Sky130 · Routed ASIC layout</span>${icon('out')}</div>
+        </a>
+      </div>
+    </div>
+  </section>
+  <section id="services" class="service-overview band">
+    <div class="wrap">
+      <div class="row-title"><h2>Engineering services</h2>${link('services.html','All services')}</div>
+      <div class="service-links">${overview.map(s=>`<a href="services.html#${s.id}">
+        ${icon(s.icon)}<h3>${esc(s.name)}</h3>${icon('out')}<p>${esc(s.summary)}</p>
+      </a>`).join('')}</div>
+    </div>
+  </section>
+  ${selectedProjects()}
+  <section class="band" id="fpga-ip"><div class="wrap split section">
+    <div>${label('Hardware acceleration · FPGA IP')}<h2>Neural inference on FPGAs</h2><p>Compare three approaches to neural inference, their target platforms and their development status. Ask about board compatibility, demonstrations or licensing.</p>${link('fpga.html','Compare FPGA designs','btn secondary')}</div>
+    <div class="listing">${products.map(p=>`<a href="fpga.html#${p.id}"><span class="mono">${p.short}</span><strong>${p.name}</strong>${icon('right')}</a>`).join('')}</div>
+  </div></section>
+  <nav class="areas" id="technologies" aria-label="Four technology pillars">
+    <div class="wrap">${pillars.map(a=>`<a href="technologies.html#${a.id}">${icon(a.icon)}<span>${esc(a.title)}</span>${icon('out')}</a>`).join('')}</div>
+  </nav>
+  ${researchFeature()}
+  <section class="band"><div class="wrap section">
+    <div class="row-title"><div>${label('How we work')}<h2>Planning an engineering project</h2></div>${link('services.html','Explore services')}</div>
+    <ol class="method">
+      <li><h3>Define the problem</h3><p>Identify the target device, the input signal and the timing or memory constraints. Agree on a practical scope and what the prototype should demonstrate.</p></li>
+      <li><h3>Build a reference</h3><p>Choose representative inputs and a reference for comparison. Use them to guide the hardware design, firmware or model implementation.</p></li>
+      <li><h3>Evaluate the prototype</h3><p>Compare the output with the reference, document the limits of the test and identify what still needs to be checked.</p></li>
+    </ol>
+  </div></section>
+  <section class="section wrap split" id="mission">
+    <div>${label('About JDI Lab')}<h2>Engineering and research in Surrey, Canada</h2></div>
+    <div id="leadership"><p>JitDataInsights Lab Inc. is based in Surrey, British Columbia. CEO and co-founder Harpreet Singh leads the lab’s work on neural interfaces, embedded AI and FPGA acceleration.</p>
+    <div class="actions">${link('about.html','About the lab')}${link('leadership.html','Meet the leadership')}</div></div>
+  </section>
+  <div id="contact"></div>`);
+}
+
+function selectedProjects() {
   const chip = projects.find(p=>p.id==='chip-design');
   const board = projects.find(p=>p.id==='inference');
+  const game = projects.find(p=>p.id==='bci');
+  return `<section class="section wrap" id="projects">
+    <div class="row-title"><div>${label('Engineering projects')}<h2>Selected work</h2></div>${link('projects.html','All projects')}</div>
+    <div class="features">
+      <a class="feature" href="projects.html#inference">
+        <div class="photo concept">${figure('silicon','Illustration of a silicon die on a circuit board')}<span>Concept illustration</span></div>
+        <div class="meta">FPGA · Board prototype</div><h3>${esc(board.title)}</h3>
+        <p>See how a programmable board classifies handwritten digits and sends the scores to a computer for comparison.</p>
+        <span class="text-link">Read the case study ${icon('right')}</span>
+      </a>
+      <a class="feature" href="chip-design.html">
+        <div class="photo chip-pair">${chipFigures.filter(f=>f.id==='controller-path'||f.id==='update-detail').map(f=>chipImage(f)).join('')}</div>
+        <div class="meta">ASIC · Layout and simulation</div><h3>${esc(chip.title)}</h3>
+        <p>Inspect the controller’s metal layers in KLayout and trace a single weight update in a separate OpenROAD demo.</p>
+        <span class="text-link">Explore the layouts ${icon('right')}</span>
+      </a>
+      <a class="feature" href="projects.html#bci">
+        <div class="photo concept">${figure('neuron','Illustration of a neuron and its connections')}<span>Concept illustration</span></div>
+        <div class="meta">Neurotechnology · Research prototype</div><h3>${esc(game.title)}</h3>
+        <p>Follow the steps from recording EEG and labelling trials to sending live commands to a browser game.</p>
+        <span class="text-link">Read the case study ${icon('right')}</span>
+      </a>
+    </div>
+  </section>`;
+}
+
+function researchFeature() {
+  const recent = publications[0];
   const hotspots = [
     ['brain', 'Neural activity', 'A recording captures how signals change over time. A model learns to associate patterns in those signals with a task.', 'technologies.html#neural','Explore neural interfaces'],
     ['die', 'On-device inference', 'A programmable chip applies a trained model to incoming samples and sends the result to the application.', 'fpga.html','Explore FPGA designs']
   ];
-  return document('index',`
-  <section id="home" class="hero">
+  return `<section id="research" class="hero lab-research">
     <div class="wrap stage">
       <div class="hero-copy">
-        ${label(company.name)}
-        <h1>${esc(company.tagline[0])}<br> ${esc(company.tagline[1])}<br> <span>${esc(company.tagline[2])}</span></h1>
-        <p class="lede">We build neural interfaces, embedded AI systems and FPGA accelerators. Our chip design research explores how spiking networks learn in hardware.</p>
-        <div class="actions">${link('technologies.html','Explore technologies','btn')}${link('research.html','Explore research','btn secondary','out')}</div>
+        ${label('Neuroscience and hardware research')}
+        <h2>${esc(company.tagline[0])}<br> ${esc(company.tagline[1])}<br> <span>${esc(company.tagline[2])}</span></h2>
+        <p class="lede">How does the timing of a spike affect a neural connection? Our interactive model shows when a neuron fires. Our Sky130 study explores how a digital circuit can use spike timing to adjust a connection.</p>
+        <div class="actions">${link('research.html','Publications','btn secondary')}${link('technologies.html#experiment','Try the neuron model')}</div>
+        <div class="paper-link">${link('research.html#'+recent.id,'EEG and inner speech · '+recent.year)}${link('technologies.html','Explore technologies')}</div>
       </div>
       <div class="visual" role="group" aria-label="Interactive concept illustration">
-        ${figure('cortex','Concept illustration of neural pathways connecting a brain to a processor.',true)}
+        ${figure('cortex','Concept illustration of neural pathways connecting a brain to a processor.')}
         <svg class="fibres" viewBox="0 0 1536 1024" aria-hidden="true">
           <path d="M747 524Q814 661 626 741"/><path d="M849 485Q890 679 803 790"/>
           <path d="M965 504Q902 675 1108 731"/><path d="M1012 537Q938 685 1170 763"/>
@@ -30,43 +110,7 @@ function home() {
         <button class="motion" hidden type="button" aria-label="Pause animation">${icon('pause')}${icon('play')}</button>
       </div>
     </div>
-  </section>
-  <nav class="areas" id="technologies" aria-label="Four technology pillars">
-    <div class="wrap">${pillars.map(a=>`<a href="technologies.html#${a.id}">${icon(a.icon)}<span>${esc(a.title)}</span>${icon('out')}</a>`).join('')}</div>
-  </nav>
-  <section class="section wrap" id="research">
-    <div class="row-title"><div>${label('Selected work')}<h2>Inside the lab</h2></div>${link('projects.html','All projects')}</div>
-    <div class="features">
-      <a class="feature" href="research.html#${recent.id}">
-        <div class="photo">${figure('neuron','Conceptual view of a neuron and its connections')}</div>
-        <div class="meta">Conference paper · ${recent.year}</div><h3>How does inner speech differ from speaking aloud?</h3>
-        <p>Harpreet Singh and co-authors investigated the connections between EEG signals during two speech tasks.</p>
-        <span class="text-link">Explore the publication ${icon('right')}</span>
-      </a>
-      <a class="feature" href="chip-design.html">
-        <div class="photo chip-pair">${chipFigures.filter(f=>f.id==='metal-layers'||f.id==='update-detail').map(f=>chipImage(f)).join('')}</div>
-        <div class="meta">ASIC · Layout and simulation</div><h3>${esc(chip.title)}</h3>
-        <p>Inspect the controller’s metal layers in KLayout and trace a single weight update in a separate OpenROAD demo.</p>
-        <span class="text-link">Explore the layouts ${icon('right')}</span>
-      </a>
-      <a class="feature" href="projects.html#inference">
-        <div class="photo concept">${figure('silicon','Illustration of a silicon die on a circuit board')}<span>Concept illustration</span></div>
-        <div class="meta">FPGA · Board prototype</div><h3>${esc(board.title)}</h3>
-        <p>See how a programmable board classifies handwritten digits and sends the scores to a computer for comparison.</p>
-        <span class="text-link">Read the case study ${icon('right')}</span>
-      </a>
-    </div>
-  </section>
-  <section class="band" id="fpga-ip"><div class="wrap split section">
-    <div>${label('Hardware acceleration · FPGA IP')}<h2>Neural inference on FPGAs</h2><p>Compare three approaches to neural inference and see which designs are engineering previews or research prototypes.</p>${link('fpga.html','Compare FPGA designs','btn secondary')}</div>
-    <div class="listing">${products.map(p=>`<a href="fpga.html#${p.id}"><span class="mono">${p.short}</span><strong>${p.name}</strong>${icon('right')}</a>`).join('')}</div>
-  </div></section>
-  <section class="section wrap split" id="mission">
-    <div>${label('About JDI Lab')}<h2>Research grounded in hardware</h2></div>
-    <div id="leadership"><p>JitDataInsights Lab Inc. is a research and engineering company in Surrey, British Columbia. We study how to record neural signals, run models on embedded devices and implement learning rules in digital circuits.</p>
-    <div class="actions">${link('about.html','About the lab')}${link('leadership.html','Meet the leadership')}</div></div>
-  </section>
-  <div id="contact"></div>`);
+  </section>`;
 }
 
 function technologySection(a) {
@@ -149,9 +193,16 @@ function research() {
     </article>`).join('')}
   </div>`, publications.map(p=>({'@type':p.doi?'ScholarlyArticle':'Thesis',name:p.title,url:p.url,author:p.authors.split(/, | and /).map(name=>({'@type':'Person',name})),datePublished:String(p.year),identifier:p.doi,abstract:p.summary})));
 }
+function projectActions(project) {
+  const service = services.find(s=>s.project===project.id);
+  const links = (project.links || []).map(([url,name],i)=>link(url,name,i?'text-link':'btn'));
+  if (service) links.push(link(contact(service.id),service.action,links.length?'text-link':'btn secondary'));
+  return links.length?`<div class="actions">${links.join('')}</div>`:'';
+}
+
 function cases() {
   return document('projects',`
-    ${subhead('Engineering projects','Prototypes and experiments','Explore Harpreet Singh’s engineering case studies, from EEG recording and embedded electronics to FPGA board tests and simulated ASIC layouts.')}
+    ${subhead('Engineering projects','Engineering case studies','Explore Harpreet Singh’s prototypes and experiments. Each project describes the engineering question, the tools used and what the tests established.')}
     <div class="wrap stacked cases">
       <nav class="case-nav" aria-label="Case studies">${projects.map((p,i)=>`<a href="#${p.id}"><span class="mono">${count(i)}</span> ${esc(p.area)}</a>`).join('')}</nav>
       <div>${projects.map((p,i)=>`<article class="line" id="${p.id}">
@@ -159,7 +210,7 @@ function cases() {
         ${pipeline(p.flow)}
         <p>${esc(p.approach)}</p><p>${esc(p.outcome)}</p>
         <p class="stack">${p.stack.map(esc).join(' &nbsp; / &nbsp; ')}</p>
-        ${p.links?`<div class="actions">${p.links.map(([url,name],j)=>link(url,name,j?'text-link':'btn')).join('')}</div>`:''}
+        ${projectActions(p)}
       </article>`).join('')}</div>
     </div>`);
 }
@@ -226,9 +277,20 @@ function chipDesign() {
 }
 
 function consulting() {
+  const schema = services.map(s=>({
+    '@type':'Service', name:s.name, serviceType:s.name, description:s.body,
+    provider:{'@id':company.base+'#organization'}, url:company.base+'services.html#'+s.id
+  }));
   return document('services',`
-    ${subhead('Services & collaboration','Work with our engineers','Discuss a neural recording system, a model for an embedded device or an FPGA implementation. We also welcome research questions about spiking networks and chip design.')}
-    <div class="wrap service-grid stacked">${services.map(([id,symbol,name,body])=>`<section class="line" id="${id}">${icon(symbol)}<h2>${esc(name)}</h2><p>${esc(body)}</p>${link(contact(id),'Discuss '+(id==='collaboration'?'a collaboration':name.replace(/^[A-Z](?=[a-z])/, c=>c.toLowerCase())))}</section>`).join('')}</div>`);
+    ${subhead('Surrey, BC, Canada','Engineering services','Tell us what your hardware needs to do and how you’ll measure success. Explore possible deliverables and examples from JDI Lab and co-founder Harpreet Singh.')}
+    <div class="wrap service-grid stacked">${services.map(s=>`<section class="line" id="${s.id}">
+      <div>${icon(s.icon)}<h2>${esc(s.name)}</h2></div>
+      <div>
+        <p>${esc(s.body)}</p>
+        <p class="scope"><strong>Possible deliverables</strong> ${esc(s.output)}</p>
+        <div class="actions">${link('projects.html#'+s.project,s.example,'example-link','out')}${link(contact(s.id),s.action)}</div>
+      </div>
+    </section>`).join('')}</div>`,schema);
 }
 
 function about() {
@@ -277,7 +339,8 @@ function inquiry() {
   return document('contact',`
     <div class="wrap section contact-layout"><div>
       ${label('Contact JDI Lab')}<h1>Discuss a project</h1>
-      <p class="lede">Tell Harpreet about your research question, the signals you want to capture or the hardware you’re targeting. For chip design research, a brief public description is enough.</p>
+      <p class="lede">Send Harpreet Singh a short, non-confidential overview of what you want to build or test.</p>
+      <p>JDI Lab is based in Surrey, British Columbia, Canada. If you’re writing from another time zone, include a convenient time to reach you.</p>
       <div class="direct">${link('mailto:'+company.email,company.email,'text-link','mail')}${link(company.linkedin,'JDI Lab on LinkedIn')}${link(company.harpreetLinkedin,'Harpreet on LinkedIn')}</div>
     </div>
     <form action="https://formsubmit.co/${company.email}" method="post" accept-charset="UTF-8" id="contact-form" aria-describedby="privacy">
@@ -290,7 +353,13 @@ function inquiry() {
       <label class="full">Organization <span>(optional)</span><input name="organization" autocomplete="organization" maxlength="160"></label>
       ${select('category','Inquiry category',topics)}
       ${select('design','FPGA design (optional)',[['','No selection'], ...products.map(p=>[p.id,p.short])])}
+      <label class="full">Target hardware <span>(optional)</span><input name="platform" maxlength="120" placeholder="Board, device or process"></label>
       <label class="full">Project description<textarea name="message" rows="5" minlength="10" maxlength="5000" placeholder="What would you like to build or test?" required></textarea></label>
+      <details class="full project-details">
+        <summary>Region and timeline <span>(optional)</span></summary>
+        <div><label>Country or region<input name="region" autocomplete="country-name" maxlength="90"></label>
+        <label>Desired timeline<input name="timeline" maxlength="100"></label></div>
+      </details>
       <p class="full note" id="privacy">Your details go through <a href="https://formsubmit.co/">FormSubmit</a> to Harpreet so he can reply by email. You may see a spam check. Please leave out confidential designs and personal research data.</p>
       <button type="submit" class="btn full">Send message ${icon('right')}</button>
     </form></div>`);

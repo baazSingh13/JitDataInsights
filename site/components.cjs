@@ -31,7 +31,7 @@ const link = (href, label, css='text-link', arrow=href.startsWith('https:')?'out
 const label = text => `<p class="eyebrow">${esc(text)}</p>`;
 const contact = (topic='general', product='') => `contact.html?topic=${encodeURIComponent(topic)}${product?'&design='+encodeURIComponent(product):''}`;
 const projectContact = page => page==='chip-design'?contact('asic'):page==='fpga'?contact('hardware'):'contact.html';
-const topics = [['general','General inquiry'], ...services.map(([id,,name])=>[id,name]), ['technical','Technical inquiry'], ['demo','Demonstration request'], ['licensing','FPGA licensing']];
+const topics = [['general','General inquiry'], ...services.map(({id,name})=>[id,name]), ['technical','Technical inquiry'], ['demo','Demonstration request'], ['licensing','FPGA licensing']];
 const select = (name,title,choices) => `<label>${title}<select name="${name}">${choices.map(([id,name])=>`<option value="${esc(name)}" data-key="${id}">${esc(name)}</option>`).join('')}</select></label>`;
 const subhead = (name,title,description) => `<div class="intro wrap">${label(name)}<h1>${esc(title)}</h1><p class="lede">${esc(description)}</p></div>`;
 const figure = (name, alt, immediate=false) => `<img class="art" src="assets/${name}.webp" srcset="assets/${name}-sm.webp 768w, assets/${name}.webp 1536w" sizes="(max-width: 800px) 100vw, 65vw" alt="${esc(alt)}" width="1536" height="1024" ${immediate?'fetchpriority="high"':'loading="lazy"'} decoding="async">`;
@@ -58,10 +58,19 @@ function header(page) {
     </nav>
   </header>`;
 }
-function footer(page) {
-  return `${['contact','thanks','404'].includes(page)?'':`<aside class="invite"><div class="wrap">
+function invitation(page) {
+  if (['contact','thanks','404'].includes(page)) return '';
+  if (['index','services'].includes(page)) return `<aside class="invite project-invite"><div class="wrap">
+    <div>${label('Work with JDI Lab')}<h2>Let’s discuss your project</h2>
+      <p>Share a non-confidential overview of your target hardware and the problem you want to solve.</p></div>
+    <div class="invite-links">${link('contact.html','Discuss a project','btn','out')}${link('mailto:'+company.email,company.email,'text-link','mail')}</div>
+  </div></aside>`;
+  return `<aside class="invite"><div class="wrap">
     <div>${label('Work with us')}<h2>What are you building?</h2></div>${link(projectContact(page),'Discuss a project','btn','out')}
-  </div></aside>`}
+  </div></aside>`;
+}
+function footer(page) {
+  return `${invitation(page)}
   <footer><div class="wrap">
     <div class="footgrid">
       <div>${logo('jdi-corporate',226,40)}<p>${esc(tagline)}</p></div>
@@ -115,9 +124,9 @@ function document(page, content, structured=[]) {
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="preload" as="font" href="assets/fonts/space-grotesk.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/inter.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=08">
+  <link rel="stylesheet" href="style.css?v=08">${['index','services','projects','contact'].includes(page)?'\n  <link rel="stylesheet" href="engineering.css?v=1">':''}
   <script>document.documentElement.classList.add('menu-pending')</script>
-  <script src="script.js?v=08" defer onerror="document.documentElement.classList.remove('menu-pending')"></script>
+  <script src="script.js?v=08" defer onerror="document.documentElement.classList.remove('menu-pending')"></script>${page==='projects'?'\n  <script src="project-inquiries.js?v=1" defer></script>':''}
 </head>
 <body class="page-${page}">
   ${header(page)}

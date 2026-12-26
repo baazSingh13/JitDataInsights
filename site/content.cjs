@@ -14,16 +14,16 @@ const company = {
 
 // Page title, search description. Keys are also the published filenames.
 const pages = {
-  index: ['Neurotechnology, FPGA & ASIC Research', 'JDI Lab builds neural interfaces and FPGA accelerators, models spiking networks and studies the physical design of learning circuits in Sky130.'],
+  index: ['FPGA Engineering & Embedded AI', 'JDI Lab in Surrey, Canada helps teams implement FPGA accelerators, prototype embedded electronics and explore ASIC physical design for learning circuits.'],
   technologies: ['Technologies', 'Explore neurotechnology, neuromorphic computing, hardware acceleration and ASIC physical design. Simulate a neuron or inspect a routed Sky130 circuit.'],
   fpga: ['FPGA IP & Research Prototypes', 'Compare ANN, SNN and quantum-inspired FPGA research designs. Explore the Artix-7 board prototype and ask about demonstrations and licensing availability.'],
   research: ['Research & Publications', 'Find Harpreet Singh’s conference papers on EEG and network security and his University of Regina MSc thesis, with publisher and university records.'],
   projects: ['Engineering Projects', 'Explore engineering case studies in chip design, EEG game control, optical sensing, FPGA inference, circuit simulation and STM32 electronics.'],
   'chip-design': ['Neuromorphic Chip Design', 'Inspect Harpreet Singh’s routed Sky130 controller in KLayout and OpenROAD. Trace a weight update in a separate post-route simulation.'],
-  services: ['Engineering Services', 'Discuss FPGA engineering, embedded AI, scientific data acquisition and research collaboration on ASIC design with JDI Lab.'],
+  services: ['FPGA Design, Embedded Systems & ASIC Research', 'Explore FPGA engineering services, embedded AI, PCB design and firmware development in Surrey, Canada. Review hardware examples and discuss a project.'],
   about: ['About the Lab', 'Learn how JitDataInsights Lab Inc. in Surrey, British Columbia connects neural recording, spiking networks, FPGA acceleration and chip design research.'],
   leadership: ['Leadership', 'Meet Harpreet Singh and Gurjit Singh, who lead engineering and operations at JDI Lab, from neural interfaces to Sky130 chip design research.'],
-  contact: ['Discuss a Project', 'Contact Harpreet Singh to discuss neural recording, FPGA support, chip design research, a technical demonstration or an academic collaboration.'],
+  contact: ['Discuss an Engineering Project', 'Contact JDI Lab in Surrey, British Columbia, Canada about your FPGA board, embedded prototype, chip design research or scientific recording system.'],
   thanks: ['Message submitted', 'Confirmation of your project inquiry to JDI Lab.'],
   '404': ['Page not found', 'Find your way back to the JDI Lab website.']
 };
@@ -181,14 +181,53 @@ const projects = [
   }
 ];
 
+// Stable IDs also route inquiries. Examples describe published work, not client engagements.
 const services = [
-  ['hardware', 'chip', 'FPGA engineering', 'Tell us the model, target board and timing budget. We can assess device fit, develop a fixed-point implementation and plan checks against a software reference.'],
-  ['asic', 'layers', 'Chip design research', 'Explore the feasibility of a digital learning circuit. Our ASIC research covers Verilog logic, physical layout and simulation after routing.'],
-  ['firmware', 'board', 'Electronics and firmware', 'Bring a sensor or device concept. We can design the schematic and PCB, write firmware and test communication between peripherals and the application.'],
-  ['ai', 'nodes', 'AI model deployment', 'We can help select a model, train a baseline, compare precision choices and measure how well the implementation runs on your device.'],
-  ['sensing', 'signal', 'Scientific data acquisition', 'Plan a recording system around your sensors, sampling schedule and experimental events. We can build capture software, diagnostics and export tools.'],
-  ['automation', 'layers', 'Research automation', 'We can develop AI assistants for literature review, organize source material and create repeatable workflows for labelling and checking data.'],
-  ['collaboration', 'link', 'Research collaboration', 'For university and industrial teams, we can define a testable question, build an experimental prototype and agree on a validation plan.']
+  {
+    id: 'hardware', icon: 'chip', name: 'FPGA engineering', action: 'Discuss FPGA engineering',
+    summary: 'Fit a model to a target FPGA and compare board output with a software reference.',
+    body: 'A model that runs in software may exceed the memory or timing budget of your board. We assess device fit, choose fixed-point precision and compare hardware output with the software model.',
+    output: 'A fixed-point implementation and a plan for checking it on your target board.',
+    project: 'inference', example: 'Artix-7 board test'
+  },
+  {
+    id: 'asic', icon: 'layers', name: 'Chip design research', action: 'Discuss chip design research',
+    summary: 'Explore ASIC feasibility through Verilog, physical layout and post-route simulation.',
+    body: 'To study how a learning rule could work in a digital circuit, we trace its logic from Verilog through cell placement and routing. Our Sky130 example shows what a layout and a simulation can establish.',
+    output: 'A research layout or a post-route simulation of a test circuit.',
+    project: 'chip-design', example: 'Sky130 layout study'
+  },
+  {
+    id: 'firmware', icon: 'board', name: 'Electronics and firmware', action: 'Discuss electronics and firmware',
+    summary: 'Design a sensor board, write the firmware and test how the devices communicate.',
+    body: 'When a sensor needs a custom board, we design the schematic and PCB, write microcontroller firmware and test communication between peripherals and the application.',
+    output: 'A board design, firmware and a prototype for testing sensor inputs and actuator outputs.',
+    project: 'stm32', example: 'STM32 board prototype'
+  },
+  {
+    id: 'ai', icon: 'nodes', name: 'AI model deployment', action: 'Discuss AI model deployment',
+    body: 'For on-device classification, we train a baseline model, compare precision choices and check how the model performs within the device’s memory and timing constraints.',
+    output: 'A reference model and a device implementation to compare with it.',
+    project: 'bci', example: 'EEG game classifier'
+  },
+  {
+    id: 'sensing', icon: 'signal', name: 'Scientific data acquisition', action: 'Discuss scientific data acquisition',
+    body: 'If an experiment uses several sensors, the timing of each sample matters. We combine sensor interfaces, sampling software and event markers so recordings can be compared.',
+    output: 'A recording prototype with live plots and data export for offline analysis.',
+    project: 'recording', example: 'EEG and fNIRS recording'
+  },
+  {
+    id: 'automation', icon: 'layers', name: 'Research automation', action: 'Discuss research automation',
+    body: 'For teams processing repeated sessions, we build workflows that align signals, check labels and preserve links to source recordings. We also develop AI assistants for literature review.',
+    output: 'A repeatable workflow for labelling recordings and exporting training data.',
+    project: 'dataset', example: 'From recordings to labelled data'
+  },
+  {
+    id: 'collaboration', icon: 'link', name: 'Research collaboration', action: 'Discuss a collaboration',
+    body: 'University and industry teams can bring a technical question for a feasibility discussion. We help define an experiment, build a prototype and decide what evidence would answer the question.',
+    output: 'An experimental prototype and a validation plan for the agreed research question.',
+    project: 'simulator', example: 'Interactive circuit simulator'
+  }
 ];
 
 // Zoom centres are fractions of each export's width and height, measured from the top left.

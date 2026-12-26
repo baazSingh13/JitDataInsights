@@ -7,7 +7,7 @@ const output = path.join(root, 'dist');
 
 function build() {
   const files = [
-    'script.js','style.css','favicon.ico','assets/favicon.svg','assets/apple-touch-icon.png',
+    'script.js','project-inquiries.js','style.css','engineering.css','favicon.ico','assets/favicon.svg','assets/apple-touch-icon.png',
     'assets/jdi-lab.svg','assets/jdi-corporate.svg','assets/jdi-traces.svg',
     'assets/jdi-lab-preview.png','assets/jdi-lab-512.png','assets/jdi-email.png',
     'assets/harpreet.webp','assets/gurjit.webp','assets/chip/controller-path-preview.webp'

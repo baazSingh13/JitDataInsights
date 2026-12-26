@@ -7,7 +7,7 @@
     "start": "node tools/serve.cjs",
     "build": "node tools/build.cjs",
     "test": "node tools/build.cjs && node --test tests/*.test.cjs",
-    "check": "node --check script.js && npm test"
+    "check": "node --check script.js && node --check project-inquiries.js && npm test"
   },
   "engines": { "node": "^22.22.2 || ^24.15.0 || >=26.0.0" },
   "devDependencies": { "jsdom": "30.0.1" }
