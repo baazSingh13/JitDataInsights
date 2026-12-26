@@ -157,10 +157,28 @@ test('product and service calls to action preselect only existing inquiry option
   assert.equal(get('textarea').value,'');
 });
 
+test('the public contact address is consistent in links, structured data and the form',t=>{
+  const address='contact@jitdatainsights.com';
+  assert.equal(company.email,address);
+  for(const id of Object.keys(pages)){
+    const {document,get}=open(t,id,'',false);
+    const links=[...document.querySelectorAll('a[href^="mailto:"]')];
+    assert.equal(links.length,id==='contact'?2:1,id);
+    assert.ok(get('footer a[href^="mailto:"]'),id);
+    for(const link of links){
+      assert.equal(link.href,'mailto:'+address,id);
+      assert.equal(link.textContent.trim(),address,id);
+    }
+    const schema=get('script[type="application/ld+json"]');
+    if(schema)assert.equal(JSON.parse(schema.textContent)['@graph'][0].email,address,id);
+    if(id==='contact')assert.equal(get('form').action,'https://formsubmit.co/'+address);
+    assert.doesNotMatch(html(id),/@gmail\.com/i,id);
+  }
+});
+
 test('native form validation, reply email, spam protection and confirmation destination are preserved',t=>{
   const {get,window}=open(t,'contact','',false);
   const form=get('form');
-  assert.equal(form.action,'https://formsubmit.co/workwithharpreetsingh@gmail.com');
   assert.equal(form.method,'post');
   assert.equal(form.elements._next.value,'https://jitdatainsights.com/thanks.html');
   assert.equal(form.noValidate,false);

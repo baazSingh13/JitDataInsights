@@ -3,7 +3,7 @@ const company = {
   name: 'JitDataInsights Lab Inc.',
   short: 'JDI Lab',
   base: 'https://jitdatainsights.com/',
-  email: 'workwithharpreetsingh@gmail.com',
+  email: 'contact@jitdatainsights.com',
   linkedin: 'https://ca.linkedin.com/in/harpreet-singh-b42942213',
   simulator: 'https://baazsingh13.github.io/QuantumSimulator/',
   source: 'https://github.com/baazSingh13/QuantumSimulator',

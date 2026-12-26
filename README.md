@@ -35,6 +35,8 @@ Review the diff and tests before pushing. After deployment, inspect the [Actions
 
 ## Contact handling
 
+`contact@jitdatainsights.com` is the public address for direct mail, the footer, structured data and form submissions. Porkbun forwards incoming mail to the owner's inbox. Manage that destination in Porkbun under **Email Hosting and Forwarding → Current Forwards**. A change of destination there does not require a website release. Replies use the receiving account's address unless outbound mail is configured separately.
+
 The form posts over HTTPS to FormSubmit using the public address in `company.email`. Visitor email supplies the reply address. Native field validation, a honeypot, the provider’s default spam challenge and the absolute `thanks.html` redirect are retained. The form also works without JavaScript. Query parameters can only select an existing inquiry category or design.
 
 If the destination address or origin changes, follow the [provider’s setup instructions](https://formsubmit.co/) and confirm delivery with an authorized test. Do not include passwords, API keys or customer data in the site. See [SECURITY.md](SECURITY.md) for reporting and operational guidance. [REVIEW.md](REVIEW.md) documents earlier releases.
