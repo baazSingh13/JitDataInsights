@@ -1,131 +1,142 @@
 (() => {
-    'use strict';
-    const header = document.getElementById('main-header');
-    const menuButton = document.querySelector('.mobile-menu-btn');
-    const navigation = document.getElementById('primary-navigation');
-    const mobileViewport = window.matchMedia('(max-width: 800px)');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const motionButton = document.getElementById('motion-toggle');
-    function setMenu(open, restoreFocus = false) {
-        navigation.classList.toggle('is-open', open);
-        menuButton.classList.toggle('active', open);
-        menuButton.setAttribute('aria-expanded', String(open));
-        menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-        if (restoreFocus) menuButton.focus();
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const menu = byId('menu');
+  const nav = byId('navigation');
+  const bar = document.querySelector('.bar');
+  if (document.querySelector('base')) {
+    for (const a of document.querySelectorAll('a[href^="#"]')) a.href = location.pathname+a.hash;
+  }
+  function toggleMenu(open) {
+    menu.setAttribute('aria-expanded',String(open));
+    menu.setAttribute('aria-label',open?'Close menu':'Open menu');
+    nav.classList.toggle('open',open);
+  }
+  menu.hidden = false;
+  bar.classList.add('ready');
+  menu.addEventListener('click',()=>toggleMenu(!nav.classList.contains('open')));
+  const mobile = matchMedia('(max-width: 1020px)');
+  mobile.addEventListener('change',()=>{
+    if (mobile.matches && nav.contains(document.activeElement)) menu.focus();
+    toggleMenu(false);
+  });
+  document.addEventListener('click',e=>{
+    if (!bar.contains(e.target) || e.target.closest('a')) toggleMenu(false);
+  });
+  document.addEventListener('focusin',e=>{if (!bar.contains(e.target)) toggleMenu(false);});
+  document.addEventListener('keydown',e=>{
+    if (e.key==='Escape' && nav.classList.contains('open')) {
+      toggleMenu(false);
+      menu.focus();
     }
-    if (header && menuButton && navigation) {
-        header.classList.add('menu-ready');
-        menuButton.hidden = false;
-        menuButton.addEventListener('click', () => setMenu(menuButton.getAttribute('aria-expanded') !== 'true'));
-        navigation.addEventListener('click', event => {
-            const link = event.target.closest('a');
-            if (!link || !mobileViewport.matches) return;
-            setMenu(false);
-            // Keep native anchor URLs/history, and move focus out of the hidden menu.
-            const target = document.getElementById(link.hash.slice(1));
-            if (target) {
-                target.setAttribute('tabindex', '-1');
-                target.focus({ preventScroll: true });
-            }
-        });
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') setMenu(false, true);
-        });
-        document.addEventListener('click', event => { if (!header.contains(event.target)) setMenu(false); });
-        header.addEventListener('focusout', event => {
-            if (event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false);
-        });
-        mobileViewport.addEventListener('change', () => setMenu(false, mobileViewport.matches && navigation.contains(document.activeElement)));
-        const updateHeader = () => header.classList.toggle('scrolled', window.scrollY > 50);
-        window.addEventListener('scroll', updateHeader, { passive: true });
-        updateHeader();
-    }
-    function setMotion(paused) {
-        document.documentElement.classList.toggle('motion-paused', paused);
-        if (motionButton) {
-            motionButton.textContent = paused ? 'Play animations' : 'Pause animations';
-            motionButton.setAttribute('aria-pressed', String(paused));
-        }
-        document.dispatchEvent(new CustomEvent('motionchange'));
-    }
-    setMotion(reducedMotion.matches);
-    if (motionButton) {
-        motionButton.hidden = false;
-        motionButton.addEventListener('click', () => setMotion(!document.documentElement.classList.contains('motion-paused')));
-    }
-    reducedMotion.addEventListener('change', event => setMotion(event.matches));
-    const year = document.getElementById('copyright-year');
-    if (year) year.textContent = String(new Date().getFullYear());
-    // Progressive enhancement: content is visible without JavaScript or IntersectionObserver.
-    if ('IntersectionObserver' in window && !reducedMotion.matches) {
-        const reveal = new IntersectionObserver(entries => {
-            for (const entry of entries) if (entry.isIntersecting) {
-                entry.target.classList.remove('reveal-pending');
-                reveal.unobserve(entry.target);
-            }
-        }, { threshold: 0.05 });
-        document.querySelectorAll('.fade-in').forEach(element => {
-            if (element.getBoundingClientRect().top > window.innerHeight) element.classList.add('reveal-pending');
-            reveal.observe(element);
-        });
-    }
-    setupBackground();
+  });
 
-    function setupBackground() {
-        const canvas = document.getElementById('data-canvas');
-        const context = canvas?.getContext('2d');
-        if (!context) return;
-        let width, height, particles = [], frame = 0, lastTime = 0;
-        const running = () => !document.hidden && !document.documentElement.classList.contains('motion-paused');
-        function paint(step = 0) {
-            context.clearRect(0, 0, width, height);
-            particles.forEach((particle, index) => {
-                particle.x += particle.vx * step;
-                particle.y += particle.vy * step;
-                if (particle.x < 0 || particle.x > width) particle.vx *= -1;
-                if (particle.y < 0 || particle.y > height) particle.vy *= -1;
-                context.beginPath();
-                context.arc(particle.x, particle.y, 1.2, 0, Math.PI * 2);
-                context.fillStyle = '#00f0ff';
-                context.fill();
-                for (let j = index + 1; j < particles.length; j++) {
-                    const other = particles[j];
-                    const distance = Math.hypot(particle.x - other.x, particle.y - other.y);
-                    if (distance >= 140) continue;
-                    context.beginPath();
-                    context.strokeStyle = `rgba(0,240,255,${0.16 * (1 - distance / 140)})`;
-                    context.lineWidth = 0.5;
-                    context.moveTo(particle.x, particle.y);
-                    context.lineTo(other.x, other.y);
-                    context.stroke();
-                }
-            });
-        }
-        function tick(time) {
-            if (!running()) { frame = 0; return; }
-            paint(Math.min((time - (lastTime || time)) / 16.67, 2));
-            lastTime = time;
-            frame = requestAnimationFrame(tick);
-        }
-        function synchronize() {
-            cancelAnimationFrame(frame); frame = 0; lastTime = 0;
-            paint();
-            if (running()) frame = requestAnimationFrame(tick);
-        }
-        function resize() {
-            width = window.innerWidth; height = window.innerHeight;
-            const ratio = Math.min(window.devicePixelRatio || 1, 2);
-            canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
-            context.setTransform(ratio, 0, 0, ratio, 0, 0);
-            particles = Array.from({ length: Math.min(60, Math.ceil(width * height / 24000)) }, () => ({
-                x: Math.random() * width, y: Math.random() * height,
-                vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4
-            }));
-            synchronize();
-        }
-        window.addEventListener('resize', resize, { passive: true });
-        document.addEventListener('visibilitychange', synchronize);
-        document.addEventListener('motionchange', synchronize);
-        resize();
+  // Keep the original site's bookmarked section links useful.
+  if (byId('home')) {
+    const oldPages = new Map([['#contact','contact.html'],['#leadership','leadership.html'],['#mission','about.html'],['#fpga-ip','fpga.html'],['#research','research.html'],['#technologies','technologies.html']]);
+    function followBookmark() {
+      if (oldPages.has(location.hash)) location.replace(oldPages.get(location.hash));
     }
+    followBookmark();
+    window.addEventListener('hashchange',followBookmark);
+  }
+
+  const visual = document.querySelector('.visual');
+  if (visual) {
+    const motion = visual.querySelector('.motion');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const setPaused = paused=>{
+      visual.classList.toggle('playing',!paused);
+      motion.setAttribute('aria-label',paused?'Play animation':'Pause animation');
+    };
+    motion.hidden = false;
+    setPaused(reduced.matches);
+    reduced.addEventListener('change',()=>setPaused(reduced.matches));
+    motion.addEventListener('click',()=>setPaused(visual.classList.contains('playing')));
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry])=>visual.classList.toggle('offscreen',!entry.isIntersecting)).observe(visual);
+    }
+    const buttons = [...visual.querySelectorAll('.hotspot button')];
+    function show(active) {
+      for (const btn of buttons) {
+        btn.setAttribute('aria-expanded',String(btn===active));
+        byId(btn.getAttribute('aria-controls')).hidden = btn!==active;
+      }
+    }
+    for (const btn of buttons) {
+      btn.hidden = false;
+      btn.addEventListener('click',()=>show(btn.getAttribute('aria-expanded')==='true'?null:btn));
+    }
+    for (const name of ['click','focusin']) document.addEventListener(name,e=>{
+      if (!e.target.closest('.hotspot')) show(null);
+    });
+    document.addEventListener('keydown',e=>{
+      const active = buttons.find(b=>b.getAttribute('aria-expanded')==='true');
+      if (e.key==='Escape' && active) {show(null);active.focus();}
+    });
+  }
+
+  const query = byId('query');
+  if (query) {
+    const topic = byId('topic');
+    const list = [...document.querySelectorAll('.publication')];
+    function filter() {
+      let matches = 0;
+      for (const entry of list) {
+        const sameTopic = !topic.value || entry.dataset.topic===topic.value;
+        entry.hidden = !sameTopic || !entry.textContent.toLowerCase().includes(query.value.trim().toLowerCase());
+        if (!entry.hidden) matches++;
+      }
+      byId('result-total').textContent = matches? matches+' result'+(matches===1?'':'s'):'No results. Try another search.';
+    }
+    query.closest('.filters').hidden = false;
+    query.addEventListener('input',filter);
+    topic.addEventListener('change',filter);
+    byId('clear-query').addEventListener('click',()=>{
+      query.value = topic.value = '';
+      filter();query.focus();
+    });
+    filter();
+  }
+
+  const form = byId('contact-form');
+  if (form) {
+    const params = new URLSearchParams(location.search);
+    // Select existing public options only. Never insert URL text into the message or relay fields.
+    for (const [key,field] of [['topic','category'],['design','design']]) {
+      const select = form.elements[field];
+      const match = [...select.options].find(opt=>opt.dataset.key===params.get(key));
+      if (match) match.selected = true;
+    }
+  }
+
+  const drive = byId('drive');
+  if (drive) {
+    const leak = byId('leak');
+    const controls = drive.closest('.controls');
+    function simulate() {
+      const current = Number(drive.value)/100;
+      const retention = 1-Number(leak.value)/100;
+      let v = 0, spikes = 0, path = 'M10 210';
+      for (let i=1; i<=120; i++) {
+        v = retention*v+current;
+        const x = (10+i*500/120).toFixed(1);
+        if (v >= 1) {
+          path += ` L${x} 50 V16 V210`;
+          v = 0; spikes++;
+        } else path += ` L${x} ${(210-160*v).toFixed(1)}`;
+      }
+      byId('trace').setAttribute('d',path);
+      byId('spikes').textContent = spikes+' spike'+(spikes===1?'':'s');
+      drive.labels[0].querySelector('output').value = drive.value;
+      leak.labels[0].querySelector('output').value = leak.value+'%';
+      leak.setAttribute('aria-valuetext',leak.value+' percent');
+    }
+    controls.hidden = false;
+    controls.addEventListener('input',simulate);
+    byId('reset-model').addEventListener('click',()=>{
+      drive.value = drive.defaultValue; leak.value = leak.defaultValue; simulate();
+    });
+    simulate();
+  }
 })();

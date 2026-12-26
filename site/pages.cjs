@@ -1,0 +1,228 @@
+const {company, areas, publications, projects, products, services} = require('./content.cjs');
+const {esc, count, icon, link, label, contact, topics, select, subhead, figure, pipeline, document} = require('./components.cjs');
+
+function home() {
+  const recent = publications[0];
+  const hotspots = [
+    ['brain', 'Neural activity', 'A recording captures how signals change over time. A model learns to associate patterns in those signals with a task.', 'technologies.html#neural','Explore neural interfaces'],
+    ['die', 'On-device inference', 'A programmable chip applies a trained model to incoming samples and sends the result to the application.', 'fpga.html','Explore FPGA designs']
+  ];
+  return document('index',`
+  <section id="home" class="hero">
+    <div class="wrap stage">
+      <div class="hero-copy">
+        ${label(company.name)}
+        <h1>Engineering<br> Intelligence from<br> <span>Neurons to Silicon.</span></h1>
+        <p class="lede">We build neural interfaces, embedded AI systems and FPGA accelerators that bring brain research into real-time devices.</p>
+        <div class="actions">${link('technologies.html','Explore technologies','btn')}${link('research.html','Explore research','btn secondary','out')}</div>
+      </div>
+      <div class="visual" role="group" aria-label="Interactive concept illustration">
+        ${figure('cortex','Concept illustration of neural pathways connecting a brain to a processor.',true)}
+        <svg class="fibres" viewBox="0 0 1536 1024" aria-hidden="true">
+          <path d="M747 524Q814 661 626 741"/><path d="M849 485Q890 679 803 790"/>
+          <path d="M965 504Q902 675 1108 731"/><path d="M1012 537Q938 685 1170 763"/>
+        </svg>
+        ${hotspots.map(([id,title,body,url,cta])=>`<div class="hotspot ${id}">
+          <button type="button" hidden aria-label="${title}" aria-expanded="false" aria-controls="pop-${id}">${icon('plus')}</button>
+          <div class="popover" id="pop-${id}" hidden><h2>${title}</h2><p>${body}</p>${link(url,cta)}</div></div>`).join('')}
+        <button class="motion" hidden type="button" aria-label="Pause animation">${icon('pause')}${icon('play')}</button>
+      </div>
+    </div>
+  </section>
+  <nav class="areas" id="technologies" aria-label="Explore core technologies">
+    <div class="wrap">${areas.slice(0,4).map(a=>`<a href="technologies.html#${a.id}">${icon(a.icon)}<span>${a.title}</span>${icon('out')}</a>`).join('')}</div>
+  </nav>
+  <section class="section wrap" id="research">
+    <div class="row-title"><div>${label('Selected work')}<h2>Inside the lab</h2></div>${link('projects.html','All projects')}</div>
+    <div class="features">
+      <a class="feature" href="research.html#${recent.id}">
+        <div class="photo">${figure('neuron','Conceptual view of a neuron and its connections')}</div>
+        <div class="meta">Research · ${recent.year}</div><h3>How does inner speech differ from speaking aloud?</h3>
+        <p>Harpreet Singh and co-authors investigated the connections between EEG signals during two speech tasks.</p>
+        <span class="text-link">Explore the publication ${icon('right')}</span>
+      </a>
+      <a class="feature" href="projects.html#inference">
+        <div class="photo">${figure('silicon','Illustration of a silicon die on a circuit board')}</div>
+        <div class="meta">FPGA · Engineering project</div><h3>Putting a spiking network on silicon</h3>
+        <p>See how a handwritten digit becomes a set of class scores on a programmable Artix-7 board.</p>
+        <span class="text-link">Read the case study ${icon('right')}</span>
+      </a>
+    </div>
+  </section>
+  <section class="band" id="fpga-ip"><div class="wrap split section">
+    <div>${label('FPGA IP · Engineering preview')}<h2>Neural inference on your board</h2><p>Explore three accelerator designs for AMD FPGAs. We can assess a model against your device, interfaces and timing budget.</p>${link('fpga.html','Explore FPGA IP','btn secondary')}</div>
+    <div class="listing">${products.map(p=>`<a href="fpga.html#${p.id}"><span class="mono">${p.short}</span><strong>${p.name}</strong>${icon('right')}</a>`).join('')}</div>
+  </div></section>
+  <section class="section wrap split" id="mission">
+    <div>${label('About JDI Lab')}<h2>Research grounded in hardware</h2></div>
+    <div id="leadership"><p>JitDataInsights Lab Inc. is a British Columbia company working at the intersection of neuroscience, embedded electronics and AI. We build prototypes to test how models behave on real devices.</p>
+    <div class="actions">${link('about.html','About the lab')}${link('leadership.html','Meet the leadership')}</div></div>
+  </section>
+  <div id="contact"></div>`);
+}
+
+function technologies() {
+  return document('technologies',`
+  ${subhead('Technologies','From signals to decisions','We work across the full signal path, from the electronics that record an event to the model that decides how a device responds.')}
+  <div class="wrap stacked">
+  ${areas.map((a,i)=>`<section id="${a.id}" class="line split">
+    <div>${icon(a.icon)}<h2>${esc(a.title)}</h2><span class="meta">${esc(a.status)}</span></div>
+    <div><p>${esc(a.description)}</p><p>${esc(a.use)}</p>${link(a.link,a.label)}</div>
+  </section>${i===1?experiment():''}`).join('')}
+  </div>`);
+}
+
+function experiment() {
+  return `<section class="experiment" id="experiment" aria-labelledby="demo-title">
+    <div>${label('Interactive model')}<h2 id="demo-title">When does a neuron fire?</h2>
+    <p>A leaky integrate-and-fire neuron adds incoming current to its stored charge. Some charge leaks away at every step. When the voltage reaches the threshold, the model emits a spike and resets.</p>
+    <p class="note">Simplified simulation over 120 steps in arbitrary units. The dashed line marks the firing threshold.</p>
+    <div class="controls" hidden>
+      <label for="drive">Input strength <output for="drive">18</output></label>
+      <input type="range" min="0" max="45" step="1" value="18" id="drive">
+      <label for="leak">Leak per step <output for="leak">10%</output></label>
+      <input type="range" min="0" max="30" step="1" value="10" id="leak">
+      <button type="button" class="text-link" id="reset-model">Reset model</button>
+    </div></div>
+    <div class="chart"><div class="chart-key"><span>Membrane voltage</span><strong role="status" id="spikes"></strong></div>
+      <svg viewBox="0 0 520 230" role="img" aria-label="Simulated voltage over time, with a spike each time it reaches the dashed threshold.">
+        <path d="M10 50h500 M10 90h500 M10 130h500 M10 170h500 M10 210h500" stroke="#273c55"/>
+        <path d="M10 50h500" stroke="#bbabff" stroke-dasharray="6 6"/>
+        <path id="trace" d="M10 210l35-160v160l35-160v160l35-160v160l35-160v160l35-160v160l35-160v160l35-160v160l35-160v160l35-160v160l35-160v160l35-160v160l35-160v160l35-160v160l35-160v160" stroke="#00d9ff" fill="none" stroke-width="2.2"/>
+      </svg><span class="mono">Time steps →</span>
+    </div>
+  </section>`;
+}
+
+function fpga() {
+  return document('fpga',`
+  <div class="illustrated"><div class="wrap"><div>${label('Products & FPGA IP')}<h1>Neural accelerators</h1>
+    <p class="lede">Explore fixed-point designs for AMD FPGAs. We evaluate each design against the target board before confirming fit or availability.</p>
+    <p class="notice">Engineering preview · Encrypted customer packages are in preparation.</p></div>
+    ${figure('silicon','Concept illustration of an integrated circuit package',true)}</div></div>
+  <div class="wrap stacked">
+    ${products.map(p=>`<section id="${p.id}" class="line split product"><div>
+      ${label(p.short+' / '+p.state)}<h2>${p.name}</h2><p>${p.intro}</p>
+      <div class="actions">${link(contact('technical',p.id),'Technical inquiry','btn secondary')}${link(contact('demo',p.id),'Request a demo')}</div>
+      ${link(contact('licensing',p.id),'Ask about licensing')}
+    </div><div class="diagram"><span class="mono">Conceptual data path</span>${pipeline(p.stages)}
+      <dl><dt>Hardware</dt><dd>${p.platform}</dd><dt>Applications</dt><dd>${p.use}</dd></dl>
+    </div></section>`).join('')}
+  </div>`);
+}
+
+function research() {
+  const topics = [...new Set(publications.map(p=>p.topic))];
+  return document('research',`
+  <div class="illustrated"><div class="wrap">
+    <div>${label('Research library')}<h1>Research &amp; publications</h1><p class="lede">Selected academic work by Harpreet Singh and collaborators, spanning computational neuroscience and machine learning.</p></div>
+    ${figure('neuron','Concept illustration of a neuron and its branching dendrites',true)}
+  </div></div>
+  <div class="wrap stacked">
+    <div class="filters" hidden>
+      <label>${icon('search')}<input id="query" aria-label="Search publications" type="search" placeholder="Search papers, authors or topics"></label>
+      <select aria-label="Filter by topic" id="topic"><option value="">All topics</option>${topics.map(t=>`<option>${esc(t)}</option>`).join('')}</select>
+      <button id="clear-query" type="button" class="text-link">Clear filters</button>
+      <span id="result-total" role="status"></span>
+    </div>
+    ${publications.map(p=>`<article class="publication line" data-topic="${esc(p.topic)}" id="${p.id}">
+      <div><span class="year">${p.year}</span><span class="meta">${esc(p.topic)}</span></div>
+      <div><h2>${esc(p.title)}</h2><p class="authors">${esc(p.authors)}</p><p class="venue">${esc(p.venue)}</p>
+      <p>${esc(p.summary)}</p><div class="actions">${link(p.url,p.label)}${p.abstract?link(p.abstract,'Conference abstract'):''}${p.doi?link('https://doi.org/'+p.doi,'DOI '+p.doi,'doi'):''}</div></div>
+    </article>`).join('')}
+  </div>`, publications.map(p=>({'@type':p.doi?'ScholarlyArticle':'Thesis',name:p.title,url:p.url,author:p.authors.split(/, | and /).map(name=>({'@type':'Person',name})),datePublished:String(p.year),identifier:p.doi,abstract:p.summary})));
+}
+function cases() {
+  return document('projects',`
+    ${subhead('Engineering projects','Prototypes and experiments','Selected work by Harpreet Singh. Follow each project from its first engineering question to the prototype, test or public demonstration.')}
+    <div class="wrap stacked cases">
+      <nav class="case-nav" aria-label="Case studies">${projects.map((p,i)=>`<a href="#${p.id}"><span class="mono">${count(i)}</span> ${esc(p.area)}</a>`).join('')}</nav>
+      <div>${projects.map((p,i)=>`<article class="line" id="${p.id}">
+        ${label(count(i)+' / '+p.state)}<h2>${esc(p.title)}</h2><p class="question">${esc(p.question)}</p>
+        ${pipeline(p.flow)}
+        <p>${esc(p.approach)}</p><p>${esc(p.outcome)}</p>
+        <p class="stack">${p.stack.map(esc).join(' &nbsp; / &nbsp; ')}</p>
+        ${p.links?`<div class="actions">${p.links.map(([url,name],j)=>link(url,name,j?'text-link':'btn')).join('')}</div>`:''}
+      </article>`).join('')}</div>
+    </div>`);
+}
+
+function consulting() {
+  return document('services',`
+    ${subhead('Services & collaboration','Work with our engineers','Start with a design question, a model or a device. We’ll identify what to build, what to measure and which constraints matter for your application.')}
+    <div class="wrap service-grid stacked">${services.map(([id,symbol,name,body])=>`<section class="line" id="${id}">${icon(symbol)}<h2>${esc(name)}</h2><p>${esc(body)}</p>${link(contact(id),'Discuss '+(id==='collaboration'?'a collaboration':name.replace(/^[A-Z](?=[a-z])/, c=>c.toLowerCase())))}</section>`).join('')}</div>`);
+}
+
+function about() {
+  return document('about',`
+    ${subhead('About JDI Lab','JitDataInsights Lab Inc.','We are a research and engineering company in British Columbia, Canada. We build electronics and AI systems that turn signals into decisions on a device.')}
+    <section class="band"><div class="wrap section split">
+      <div>${label('Our mission')}<h2>Make real-time neural computing practical.</h2></div>
+      <div><p>A model can perform well on saved recordings and still miss a deadline on a device. We prototype the full path from sensor to application to see where timing, memory and accuracy change.</p>
+      <p>Our long-term goal is to bring more of that processing onto compact, low-power hardware through neuromorphic computing and digital circuit design.</p>
+      ${link('leadership.html','Meet the leadership')}</div>
+    </div></section>
+    <section class="wrap section"><div class="row-title">${label('Engineering method')}<h2>How we work</h2></div>
+      <ol class="method">
+        <li><h3>Define the test</h3><p>Choose a representative signal, the target hardware and the result the application needs.</p></li>
+        <li><h3>Build a reference</h3><p>Record a software baseline and use the same inputs when evaluating a device prototype.</p></li>
+        <li><h3>Measure on hardware</h3><p>Compare outputs, examine timing and memory use, and document the limits of the test.</p></li>
+      </ol>
+    </section>
+    <section class="wrap stacked"><h2>Lab milestones</h2>
+      <div class="line milestone"><span class="mono">April 2025</span><div><h3>Incorporation in British Columbia</h3><p>JitDataInsights Lab Inc. entered the provincial corporate registry.</p>${link(company.registry,'Corporate registry notice')}</div></div>
+      <div class="line milestone"><span class="mono">September 2026</span><div><h3>FPGA engineering preview</h3><p>The lab introduced its accelerator portfolio for discussions with engineering teams.</p>${link('fpga.html','See the designs')}</div></div>
+      <div class="line milestone"><span class="mono">October 2026</span><div><h3>Research on inner speech</h3><p>Springer published Harpreet Singh and co-authors’ work on EEG functional connectivity.</p>${link('research.html#speech','Read about the study')}</div></div>
+    </section>`);
+}
+
+function leadership() {
+  const profiles = [
+    ['harpreet','Harpreet Singh','CEO & Co-Founder',
+      'Harpreet leads the lab’s technical work in embedded AI, FPGA acceleration and neural interfaces. His 13+ years in electronics and software include board design, firmware and broadcast control systems.',
+      'He is a research assistant and PhD student in computational behavioural neuroscience at the University of Lethbridge. His projects include combined EEG and fNIRS recording, a brain-controlled game and spiking neural networks on FPGAs.',
+      'He earned an MSc in Computer Science from the University of Regina in 2024, where he studied how probabilistic models can detect network intrusions.'],
+    ['gurjit','Gurjit Singh','Director',
+      'Gurjit oversees operations at JitDataInsights Lab Inc. He supports the engineering team as it develops research ideas into hardware and software prototypes.']
+  ];
+  return document('leadership',`
+    ${subhead('People','Leadership','Meet the people responsible for engineering and operations at JDI Lab.')}
+    <div class="wrap stacked">${profiles.map(([id,name,role,...body],i)=>`<article class="line profile" id="${id}">
+      <img src="assets/${id}.webp" width="600" height="600" alt="${name}" ${i?'loading="lazy"':''}>
+      <div>${label(role)}<h2>${name}</h2>${body.map(p=>`<p>${esc(p)}</p>`).join('')}
+      <div class="actions">${i?link('about.html','About the lab'):link(company.linkedin,'LinkedIn')+link('research.html','Publications')+link('projects.html','Projects')}</div></div>
+    </article>`).join('')}</div>`, profiles.map(([id,name,jobTitle])=>({'@type':'Person',name,jobTitle,image:company.base+'assets/'+id+'.webp',worksFor:{'@id':company.base+'#organization'},sameAs:id==='harpreet'?company.linkedin:undefined})));
+}
+
+function inquiry() {
+  return document('contact',`
+    <div class="wrap section contact-layout"><div>
+      ${label('Contact JDI Lab')}<h1>Discuss a project</h1>
+      <p class="lede">Tell Harpreet what you want to build, the question you’re investigating or the board you’re targeting.</p>
+      <div class="direct">${link('mailto:'+company.email,company.email,'text-link','mail')}${link(company.linkedin,'Harpreet on LinkedIn')}</div>
+    </div>
+    <form action="https://formsubmit.co/${company.email}" method="post" accept-charset="UTF-8" id="contact-form" aria-describedby="privacy">
+      <input type="hidden" name="_subject" value="New JitDataInsights website inquiry">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_next" value="${company.base}thanks.html">
+      <label hidden>Leave this field blank<input type="text" name="_honey" autocomplete="off" tabindex="-1"></label>
+      <label>Full name<input name="name" autocomplete="name" maxlength="100" required></label>
+      <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+      <label class="full">Organization <span>(optional)</span><input name="organization" autocomplete="organization" maxlength="160"></label>
+      ${select('category','Inquiry category',topics)}
+      ${select('design','FPGA design (optional)',[['','No selection'], ...products.map(p=>[p.id,p.short])])}
+      <label class="full">Project description<textarea name="message" rows="5" minlength="10" maxlength="5000" placeholder="What would you like to build or test?" required></textarea></label>
+      <p class="full note" id="privacy">Your details go through <a href="https://formsubmit.co/">FormSubmit</a> to Harpreet so he can reply by email. You may see a spam check. Please leave out confidential designs and personal research data.</p>
+      <button type="submit" class="btn full">Send message ${icon('right')}</button>
+    </form></div>`);
+}
+
+function message(thanks) {
+  return document(thanks?'thanks':'404',`<div class="wrap message">
+    ${thanks?icon('check'):label('404')}
+    <h1>${thanks?'Thank you for reaching out.':'Page not found'}</h1>
+    <p class="lede">${thanks?'Your inquiry has been submitted. Harpreet can reply to the email address you provided.':'This address may have changed. Explore the lab or get in touch with our team.'}</p>
+    <div class="actions">${link('index.html','Back to JDI Lab','btn')}${link('contact.html',thanks?'Send another message':'Contact us')}</div></div>`);
+}
+
+module.exports = {index:home, technologies, fpga, research, projects:cases, services:consulting, about, leadership, contact:inquiry, thanks:()=>message(true), '404':()=>message(false)};

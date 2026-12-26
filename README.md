@@ -1,63 +1,46 @@
-# JitDataInsights Lab Inc. website
+# JDI Lab
 
-Company website for neurotechnology, embedded AI, custom AI agents and FPGA accelerator IP. The research section highlights Harpreet Singh’s academic publications, EEG game prototype and public Quantum Simulator. The FPGA section remains an engineering preview, with hardware qualification and availability handled by inquiry.
+The [JitDataInsights Lab Inc. website](https://baazsingh13.github.io/JitDataInsights/) is a static, multi-page site for technical teams, researchers and prospective clients. The company’s services, Harpreet Singh’s academic work and experimental FPGA designs have separate pages.
 
-The original dark visual identity, neural illustration and leadership profiles are retained. See [REVIEW.md](REVIEW.md) for corrections, evidence and remaining deployment work.
+## Run it locally
 
-## Open the local copy
+With Node 24.15+ in the 24.x series, run the following commands at the repository root.
 
-In a terminal in this directory, run:
-
-```powershell
+```sh
+npm ci --ignore-scripts
+npm run check
 npm start
 ```
 
-Open http://127.0.0.1:8765 in a browser. Stop the server with Ctrl+C. If that port is busy, set `$env:PORT='8766'` before starting it. Node.js 24.15 or later in the 24.x line is supported; the preview itself has no package dependencies.
+Open [the local site](http://127.0.0.1:8765/JitDataInsights/). The preview server only serves the generated public files on the loopback interface. Run `npm run build` after editing and refresh the page. Restart the server when adding new files. On a machine without npm, `node tools/serve.cjs` still builds and runs the site. Only tests require npm dependencies.
 
-You can also double-click `index.html` for a basic preview. Google Fonts uses internet access; navigation and content work without JavaScript. Preview the contact form over HTTP with `npm start`; its email relay requires internet access and recipient activation.
+## Update the content
 
-## Check and build
+Edit [site/content.cjs](site/content.cjs). Keep IDs unique, lowercase and stable so saved links keep working. The arrays contain plain text. Use the sample entries as templates.
 
-```powershell
-npm ci
-npm run check
-```
+- **Publications** — Add a record to `publications` with an ID, year, topic, title, authors, venue, summary, publisher URL and label. Include a DOI only if assigned. An optional `abstract` URL provides a second route. Filters and structured data update automatically. The first entry supplies the home feature link and date. Edit the home feature headline and summary in [site/pages.cjs](site/pages.cjs) when changing the featured paper.
+- **FPGA IP** — Add an entry to `products` with the model name, short label, state, concise overview, three public processing stages, target platform and use case. The catalogue, homepage comparison and design selector update together. Confirm qualification and licensing status before changing availability.
+- **Projects** — Add a `projects` entry with a question, approach, outcome, technology list and high-level flow. Optional `links` are pairs of a public URL and label. Only include results approved for publication. Keep work attributed to its author.
+- **Services and technologies** — Edit `services` and `areas`. Service IDs also select the inquiry category. The first four areas appear under the homepage illustration.
+- **Company and profiles** — Update `company` and the leadership and about sections in [site/pages.cjs](site/pages.cjs). Keep the legal name, role, biography, image and professional profile consistent.
+- **New pages** — Register the title and description in `pages`, export a template under the matching key in `site/pages.cjs` and link it from [site/components.cjs](site/components.cjs). Add any new public assets to the explicit list in [tools/build.cjs](tools/build.cjs).
 
-This checks JavaScript syntax, runs 8 DOM regression tests for navigation, accessibility fallbacks, research links, social metadata and the email form, and builds `dist/`. Tests do not send email or make external requests. `npm ci` needs internet on its first run. Later tests use the installed local dependencies. Supported test runtimes are Node 22.22.2+, 24.15+ or 26+ as specified in `package.json`.
+## Build, test and publish
 
-`npm run build` regenerates only `dist/`, using an explicit list of 11 public files. It excludes Git metadata, tests, dependency folders, internal review notes and the unused background image. The existing GitHub Pages workflow now builds and publishes `dist/` when `main` changes. The public site is https://baazsingh13.github.io/JitDataInsights/.
+`npm run check` checks JavaScript, regenerates `dist/` and runs the offline DOM tests. The tests check internal destinations, semantics, publication metadata, the search and filter controls, mobile navigation, reduced motion, the neuron simulation, inquiry options, email routing and the build boundary. They do not send messages.
 
-## Website messages delivered by email
+The [GitHub Pages workflow](.github/workflows/static.yml) publishes only `dist/` when `main` changes. The generated HTML, sitemap and robots file are build outputs. Do not hand-edit them. The `/JitDataInsights/` project path matters for canonical URLs, sharing, the error page and FormSubmit’s redirect. The robots file is scoped to this project. A domain-wide robots policy would need to be served by the owner of the domain root.
 
-Visitors type their name, email address and message, then select **Send Message**. The form posts over HTTPS to FormSubmit, which relays the inquiry to **workwithharpreetsingh@gmail.com**. The visitor does not need to open their email app. Project, FPGA integration and collaboration buttons lead to the form. A direct email link remains as an alternative.
+Review the diff and tests before pushing. After deployment, inspect the [Actions run](https://github.com/baazSingh13/JitDataInsights/actions) and verify the public site. To restore a previous release, revert the corresponding commit and let Pages deploy the revert.
 
-The form uses native browser validation and works without JavaScript. FormSubmit handles the spam check, then redirects to `thanks.html` on the public website. Its default reCAPTCHA remains enabled and an additional honeypot is included. There are no CC recipients or automatic replies to visitors. The visitor's `email` field supplies Reply-To so Harpreet can reply from his inbox. If the production URL changes, update the form's absolute `_next` URL too.
+## Contact handling
 
-### Activate delivery once
+The form posts over HTTPS to FormSubmit using the public address in `company.email`. Visitor email supplies the reply address. Native field validation, a honeypot, the provider’s default spam challenge and the absolute `thanks.html` redirect are retained. The form also works without JavaScript. Query parameters can only select an existing inquiry category or design.
 
-Delivery was activated for both the local preview and public website on 14 September 2026. Messages submitted through each were confirmed in the destination inbox, including their full bodies and Reply-To headers. The steps below are retained for future setup or a new website origin.
+The existing recipient was activated in September 2026. If the destination address or origin changes, follow the [provider’s setup instructions](https://formsubmit.co/) and confirm delivery with an authorized test. Do not include passwords, API keys or customer data in the site. See [SECURITY.md](SECURITY.md) for reporting and operational guidance. [REVIEW.md](REVIEW.md) documents earlier releases.
 
-1. Open the website through its deployed URL or `npm start` (not a `file://` URL).
-2. Submit one clearly labelled setup message and complete the provider's spam check if shown.
-3. In **workwithharpreetsingh@gmail.com**, open FormSubmit's confirmation email and activate the form. Check Spam if needed. Treat an activation request as setup, not proof that a message was delivered.
-4. Submit a fresh test message after activation and verify that its full body reaches the inbox. Use the final deployed origin for the production check; if FormSubmit requests confirmation there too, complete it.
+## Design and rights
 
-No Gmail password, app password or private API key belongs in this repository. The form displays a disclosure that contact details pass through FormSubmit. Its documentation states that submissions are retained for 30 days. Historical Firebase services and stored messages were not modified.
+The site uses locally hosted Space Grotesk, Inter and IBM Plex Mono with their license files in [assets/fonts](assets/fonts). The original leadership portraits are preserved in the repository and delivered as compressed WebP files. The brain, processor and neuron images are original conceptual illustrations. The interactive voltage plot is a simplified model using arbitrary units.
 
-Provider references: [setup](https://formsubmit.co/) and [fields, spam controls and retention](https://formsubmit.co/documentation).
-
-Do not add service-account keys, private keys, license files, trained weights or private IP packages to this site.
-
-## Files
-
-- `index.html`: company content, email inquiry form and metadata.
-- `thanks.html`: submission confirmation with working links back to the site.
-- `style.css`, `neural_tech.css`: responsive layout and animation presentation.
-- `script.js`, `neural_sync.js`: navigation and bounded canvas animations.
-- `assets/`: original images and the new SVG favicon.
-- `tools/serve.cjs`, `tools/build.cjs`: local preview and public-file build.
-- `tests/site.test.cjs`: regression tests.
-
-## Rights
-
-Copyright JitDataInsights. No new open-source license or rights to underlying accelerator designs are granted by this website review.
+Copyright JitDataInsights Lab Inc. This website grants no license to the underlying accelerator designs. Keep private designs, unpublished research, customer materials, model weights and credentials out of the repository and build.

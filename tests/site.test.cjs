@@ -1,140 +1,185 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const { JSDOM } = require('jsdom');
-const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const script = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const fs=require('node:fs');
+const {JSDOM}=require('jsdom');
+const {pages, company, products, services, publications}=require('../site/content.cjs');
+const dist=path.join(__dirname,'../dist');
+const read=file=>fs.readFileSync(path.join(dist,file),'utf8');
+const url=id=>company.base+(id==='index'?'':id+'.html');
+const html=id=>read(id+'.html');
 
-function setup(t, options = {}) {
-  // No resource loader: tests do not make external requests.
-  const dom = new JSDOM(html, { url: 'http://localhost/', runScripts: 'outside-only', pretendToBeVisual: true });
-  t.after(() => dom.window.close());
-  const window = dom.window;
-  const media = new Map();
-  window.matchMedia = query => {
-    if (!media.has(query)) {
-      const result = new window.EventTarget();
-      result.matches = query.includes('800px') ? true : options.reducedMotion !== false;
-      result.media = query;
-      media.set(query, result);
-    }
-    return media.get(query);
+function open(t,id='index',query='',interactive=true) {
+  const dom=new JSDOM(html(id),{url:url(id)+query,runScripts:'outside-only',pretendToBeVisual:true});
+  t.after(()=>dom.window.close());
+  const {window}=dom, {document}=window;
+  const media=new Map();
+  window.matchMedia=key=>{
+    if(!media.has(key))media.set(key,Object.assign(new window.EventTarget(),{matches:true}));
+    return media.get(key);
   };
-  window.HTMLCanvasElement.prototype.getContext = () => null;
-  window.eval(script);
-  const document = window.document;
-  const get = id => document.getElementById(id);
-  return { window, document, get, media };
+  if(interactive)window.eval(read('script.js'));
+  const get=selector=>document.querySelector(selector);
+  const input=(selector,value,type='input')=>{
+    get(selector).value=value;
+    get(selector).dispatchEvent(new window.Event(type,{bubbles:true}));
+  };
+  return {window,document,media,get,input};
 }
 
-test('all local links/assets resolve and the page has unique headings and IDs', t => {
-  const { document } = setup(t);
-  const ids = [...document.querySelectorAll('[id]')].map(element => element.id);
-  assert.equal(new Set(ids).size, ids.length, 'duplicate IDs');
-  assert.equal(document.querySelectorAll('h1').length, 1);
-  for (const anchor of document.querySelectorAll('a[href^="#"]')) assert.ok(document.getElementById(anchor.hash.slice(1)), anchor.href);
-  for (const element of document.querySelectorAll('[src],link[href]')) {
-    const target = element.getAttribute('src') || element.getAttribute('href');
-    if (!target.startsWith('https:')) assert.ok(fs.existsSync(path.join(root, target)), target);
+test('all generated pages have unique IDs, working links, accessible landmarks and local assets', t=>{
+  const docs=new Map(Object.keys(pages).map(id=>[id,open(t,id,'',false).document]));
+  for(const [id,doc] of docs){
+    for(const selector of ['main','h1','nav[aria-label="Main"]','footer'])assert.equal(doc.querySelectorAll(selector).length,1,id+' '+selector);
+    const ids=[...doc.querySelectorAll('[id]')].map(el=>el.id);
+    assert.equal(ids.length,new Set(ids).size,id);
+    for(const el of doc.querySelectorAll('[aria-controls],[aria-labelledby],[aria-describedby]')){
+      for(const attr of ['aria-controls','aria-labelledby','aria-describedby']){
+        if(el.hasAttribute(attr))assert.ok(doc.getElementById(el.getAttribute(attr)),id+' '+attr);
+      }
+    }
+    for(const anchor of doc.links){
+      const target=new URL(anchor.href);
+      if(!target.href.startsWith(company.base)){
+        assert.ok(['https:','mailto:'].includes(target.protocol),target.href);
+        continue;
+      }
+      const file=target.pathname.slice(new URL(company.base).pathname.length).replace(/\.html$/,'')||'index';
+      assert.ok(docs.has(file),id+' -> '+target.href);
+      if(target.hash)assert.ok(docs.get(file).getElementById(target.hash.slice(1)),target.href);
+    }
+    for(const el of doc.querySelectorAll('img,script[src],link:not([rel="canonical"])')){
+      const file=el.getAttribute('src')||el.getAttribute('href');
+      assert.ok(fs.statSync(path.join(dist,file)).isFile(),file);
+      if(el.tagName==='IMG')assert.ok(el.hasAttribute('alt'));
+    }
   }
 });
 
-test('research is reachable without JavaScript and links to public work', t => {
-  const dom = new JSDOM(html);
-  t.after(() => dom.window.close());
-  const { document } = dom.window;
-  for (const selector of ['#primary-navigation', '.hero-actions']) {
-    assert.ok(document.querySelector(`${selector} a[href="#research"]`));
+test('search metadata, social images and sitemap include only public content pages',t=>{
+  const sitemap=read('sitemap.xml');
+  const titles=new Set();
+  assert.match(read('robots.txt'),/JitDataInsights\/sitemap\.xml/);
+  for(const id of Object.keys(pages)){
+    const {document,get}=open(t,id,'',false);
+    assert.ok(!titles.has(document.title));titles.add(document.title);
+    const entry='<loc>'+url(id)+'</loc>';
+    if(['404','thanks'].includes(id)){
+      assert.equal(get('meta[name=robots]').content,'noindex');
+      assert.ok(!sitemap.includes(entry));
+    }else{
+      assert.equal(get('link[rel=canonical]').href,url(id));
+      assert.equal(get('meta[property="og:url"]').content,url(id));
+      assert.equal(get('meta[property="og:title"]').content,document.title);
+      assert.equal(get('meta[property="og:image"]').content,company.base+'assets/social.jpg');
+      assert.ok(sitemap.includes(entry));
+      assert.equal(JSON.parse(get('script[type="application/ld+json"]').textContent)['@graph'][0].name,company.name);
+    }
   }
-  const research = document.getElementById('research');
-  assert.ok(research.querySelector('h2').id === research.getAttribute('aria-labelledby'));
-  const links = Array.from(research.querySelectorAll('a'), a => a.href);
-  assert.ok(links.includes('https://doi.org/10.1007/978-3-032-34564-6_7'));
-  assert.ok(links.includes('https://baazsingh13.github.io/QuantumSimulator/'));
-  assert.ok(links.includes('https://www.scitepress.org/PublishedPapers/2024/127944/'));
-  assert.ok(links.every(link => link.startsWith('https://')));
 });
 
-test('social metadata uses the published GitHub Pages base and local artwork', t => {
-  const { document } = setup(t);
-  const base = document.querySelector('link[rel="canonical"]').href;
-  const meta = key => document.querySelector(`meta[property="og:${key}"]`).content;
-  assert.equal(base, 'https://baazsingh13.github.io/JitDataInsights/');
-  assert.equal(meta('url'), base);
-  assert.equal(meta('title'), document.title);
-  assert.equal(meta('image'), new URL(document.querySelector('.hero-art').getAttribute('src'), base).href);
-  assert.ok(meta('image:alt').trim());
-});
-
-test('mobile navigation exposes state, closes with Escape and restores focus', t => {
-  const { document, window } = setup(t);
-  const button = document.querySelector('.mobile-menu-btn');
-  button.click();
-  assert.equal(button.getAttribute('aria-expanded'), 'true');
-  document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  assert.equal(button.getAttribute('aria-expanded'), 'false');
-  assert.equal(document.activeElement, button);
-});
-
-test('mobile anchor closes menu and focuses the destination; desktop resize resets state', t => {
-  const { document, window, media } = setup(t);
-  const button = document.querySelector('.mobile-menu-btn');
-  button.click();
-  document.querySelector('#primary-navigation a[href="#fpga-ip"]').click();
-  assert.equal(button.getAttribute('aria-expanded'), 'false');
-  assert.equal(document.activeElement.id, 'fpga-ip');
-  button.click();
-  const viewport = media.get('(max-width: 800px)');
-  viewport.matches = false;
-  viewport.dispatchEvent(new window.Event('change'));
-  assert.equal(button.getAttribute('aria-expanded'), 'false');
-  assert.equal(document.getElementById('primary-navigation').style.display, '', 'no stale inline display after resizing');
-});
-
-test('reduced motion is respected and the pause control is reversible', t => {
-  const { document, get } = setup(t);
-  assert.ok(document.documentElement.classList.contains('motion-paused'));
-  assert.equal(get('motion-toggle').textContent, 'Play animations');
-  get('motion-toggle').click();
-  assert.ok(!document.documentElement.classList.contains('motion-paused'));
-  get('motion-toggle').click();
-  assert.ok(document.documentElement.classList.contains('motion-paused'));
-});
-
-test('without IntersectionObserver, content stays visible', t => {
-  const { document, get } = setup(t, { reducedMotion: false });
-  assert.equal(document.querySelectorAll('.reveal-pending').length, 0);
-});
-
-test('email form validates fields and submits to the intended recipient without JavaScript', () => {
-  const dom = new JSDOM(html);
-  try {
-    const document = dom.window.document;
-    const form = document.getElementById('contact-form');
-    assert.equal(form.action, 'https://formsubmit.co/workwithharpreetsingh@gmail.com');
-    assert.equal(form.method, 'post');
-    assert.equal(form.elements._next.value, 'https://baazsingh13.github.io/JitDataInsights/thanks.html');
-    const thanks = new JSDOM(fs.readFileSync(path.join(root, 'thanks.html'), 'utf8'), { url: form.elements._next.value });
-    assert.equal(thanks.window.document.querySelector('.btn').href, 'https://baazsingh13.github.io/JitDataInsights/index.html#home');
-    thanks.window.close();
-    assert.equal(form.noValidate, false);
-    assert.equal(form.checkValidity(), false, 'empty messages cannot be submitted');
-    for (const input of form.querySelectorAll('input:not([type="hidden"]),textarea')) assert.ok(input.labels.length, input.id);
-    form.elements.name.value = 'Website test';
-    form.elements.email.value = 'invalid';
-    form.elements.message.value = 'A question about FPGA integration.';
-    assert.equal(form.checkValidity(), false, 'invalid email must be rejected');
-    form.elements.email.value = 'test@example.com';
-    assert.equal(form.checkValidity(), true);
-    assert.equal(new dom.window.FormData(form).get('message'), 'A question about FPGA integration.');
-    assert.equal(form.querySelector('[name="_captcha"][value="false"]'), null, 'keep the provider spam check');
-    assert.equal(form.querySelector('[name="_cc"],[name="_autoresponse"]'), null, 'no extra recipients or automatic visitor replies');
-    assert.equal(document.querySelector('.contact-email').getAttribute('href'), 'mailto:workwithharpreetsingh@gmail.com');
-    assert.equal(document.querySelector('.mobile-menu-btn').hidden, true);
-    assert.equal(document.querySelectorAll('#primary-navigation a').length, 6);
-  } finally {
-    dom.window.close();
+test('all primary navigation, research, and native contact fields work without JavaScript',t=>{
+  for(const id of Object.keys(pages)){
+    const {get}=open(t,id,'',false);
+    assert.equal(get('#menu').hidden,true);
+    assert.equal(get('#navigation').hidden,false);
+    assert.ok(get('main').textContent.trim());
   }
+  const {document}=open(t,'research','',false);
+  assert.equal(document.querySelectorAll('article').length,publications.length);
+  for(const p of publications)assert.ok([...document.links].some(a=>a.href===p.url));
+});
+
+test('menu closes on Escape, destination click, focus exit and resize',t=>{
+  const {window,document,get,media}=open(t);
+  const menu=get('#menu');
+  menu.click();
+  assert.equal(menu.getAttribute('aria-expanded'),'true');
+  document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape'}));
+  assert.equal(document.activeElement, menu);
+  assert.equal(menu.getAttribute('aria-expanded'),'false');
+  menu.click();
+  get('#navigation a').addEventListener('click',e=>e.preventDefault());
+  get('#navigation a').click();
+  assert.equal(menu.getAttribute('aria-expanded'),'false');
+  menu.click();get('main a').focus();
+  assert.equal(menu.getAttribute('aria-expanded'),'false');
+  menu.click();
+  media.get('(max-width: 1020px)').dispatchEvent(new window.Event('change'));
+  assert.equal(menu.getAttribute('aria-expanded'),'false');
+});
+
+test('motion respects device settings and hotspot disclosures are mutually exclusive',t=>{
+  const {document,get,window}=open(t);
+  assert.equal(get('.motion').getAttribute('aria-label'),'Play animation');
+  get('.motion').click();assert.ok(get('.playing'));
+  get('.motion').click();assert.ok(!get('.playing'));
+  get('.brain button').click();assert.equal(get('#pop-brain').hidden,false);
+  get('.die button').click();assert.ok(get('#pop-brain').hidden && !get('#pop-die').hidden);
+  document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape'}));
+  assert.ok(get('#pop-die').hidden);
+  assert.equal(document.activeElement,get('.die button'));
+});
+
+test('publication search combines keywords and topics and supports reset',t=>{
+  const {get,input,document}=open(t,'research');
+  const visible=()=>[...document.querySelectorAll('article:not([hidden])')].map(el=>el.id);
+  input('#query','eeg');assert.deepEqual(visible(),['speech']);
+  input('#topic','Machine learning','change');assert.deepEqual(visible(),[]);
+  assert.match(get('#result-total').textContent,/No results/);
+  get('#clear-query').click();assert.equal(visible().length,publications.length);
+});
+
+test('simulated spiking responds to drive and leak and resets to the original trace',t=>{
+  const {get,input}=open(t,'technologies');
+  const trace=get('#trace').getAttribute('d');
+  assert.equal(get('#spikes').textContent,'15 spikes');
+  input('#drive',0);assert.equal(get('#spikes').textContent,'0 spikes');
+  input('#drive',18);input('#leak',30);assert.equal(get('#spikes').textContent,'0 spikes');
+  input('#leak',0);assert.equal(get('#spikes').textContent,'20 spikes');
+  get('#reset-model').click();assert.equal(get('#trace').getAttribute('d'),trace);
+});
+
+test('product and service calls to action preselect only existing inquiry options',t=>{
+  const {document}=open(t,'fpga');
+  const calls=[...document.querySelectorAll('.product a'),...open(t,'services').document.querySelectorAll('.service-grid a')];
+  assert.equal(calls.length,products.length*3+services.length);
+  for(const a of calls){
+    const target=new URL(a.href);
+    const {get}=open(t,'contact',target.search);
+    assert.equal(get('[name=category]').selectedOptions[0].dataset.key,target.searchParams.get('topic'));
+    assert.equal(get('[name=design]').selectedOptions[0].dataset.key,target.searchParams.get('design')||'');
+  }
+  const {get}=open(t,'contact','?topic=unknown&design=bad&message=forged');
+  assert.equal(get('[name=category]').value,'General inquiry');
+  assert.equal(get('textarea').value,'');
+});
+
+test('native form validation, reply email, spam protection and confirmation destination are preserved',t=>{
+  const {get,window}=open(t,'contact','',false);
+  const form=get('form');
+  assert.equal(form.action,'https://formsubmit.co/workwithharpreetsingh@gmail.com');
+  assert.equal(form.method,'post');
+  assert.equal(form.elements._next.value,'https://baazsingh13.github.io/JitDataInsights/thanks.html');
+  assert.equal(form.noValidate,false);
+  assert.ok(form.elements._honey);
+  assert.ok(!get('[name=_cc],[name=_captcha],[name=_autoresponse]'));
+  assert.equal(form.checkValidity(),false);
+  for(const field of form.querySelectorAll('input:not([type=hidden]),select,textarea'))assert.ok(field.labels.length);
+  form.elements.name.value='Test visitor';
+  form.elements.email.value='invalid';
+  form.elements.message.value='Discuss my FPGA project';
+  assert.equal(form.checkValidity(),false);
+  form.elements.email.value='test@example.com';
+  assert.equal(form.checkValidity(),true);
+  const data=new window.FormData(form);
+  assert.equal(data.get('message'),form.elements.message.value);
+  assert.equal(data.get('email'),'test@example.com');
+  assert.equal(open(t,'thanks').get('main a').href,company.base+'index.html');
+});
+
+test('publication directory does not include source code, owner notes or developer files',()=>{
+  const files=fs.readdirSync(dist,{recursive:true}).map(String);
+  assert.deepEqual(files.filter(file=>/^((node_modules|site|tools|tests)(\/|$)|\.)|\.(md|cjs|pem|lic|docx)$/.test(file)),[]);
+  assert.ok(files.includes('assets/social.jpg'));
 });
