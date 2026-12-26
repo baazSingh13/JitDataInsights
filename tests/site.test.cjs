@@ -59,7 +59,9 @@ test('all generated pages have unique IDs, working links, accessible landmarks a
 test('search metadata, social images and sitemap include only public content pages',t=>{
   const sitemap=read('sitemap.xml');
   const titles=new Set();
-  assert.match(read('robots.txt'),/JitDataInsights\/sitemap\.xml/);
+  assert.equal(company.base,'https://jitdatainsights.com/');
+  assert.ok(read('robots.txt').includes('Sitemap: https://jitdatainsights.com/sitemap.xml'));
+  assert.equal(open(t,'404','',false).get('base').getAttribute('href'),'/');
   for(const id of Object.keys(pages)){
     const {document,get}=open(t,id,'',false);
     assert.ok(!titles.has(document.title));titles.add(document.title);
@@ -160,7 +162,7 @@ test('native form validation, reply email, spam protection and confirmation dest
   const form=get('form');
   assert.equal(form.action,'https://formsubmit.co/workwithharpreetsingh@gmail.com');
   assert.equal(form.method,'post');
-  assert.equal(form.elements._next.value,'https://baazsingh13.github.io/JitDataInsights/thanks.html');
+  assert.equal(form.elements._next.value,'https://jitdatainsights.com/thanks.html');
   assert.equal(form.noValidate,false);
   assert.ok(form.elements._honey);
   assert.ok(!get('[name=_cc],[name=_captcha],[name=_autoresponse]'));

@@ -1,6 +1,6 @@
 # JDI Lab
 
-The [JitDataInsights Lab Inc. website](https://baazsingh13.github.io/JitDataInsights/) is a static, multi-page site for technical teams, researchers and prospective clients. The company’s services, Harpreet Singh’s academic work and experimental FPGA designs have separate pages.
+The [JitDataInsights Lab Inc. website](https://jitdatainsights.com/) is a static, multi-page site for technical teams, researchers and prospective clients. The company’s services, Harpreet Singh’s academic work and experimental FPGA designs have separate pages.
 
 ## Run it locally
 
@@ -12,7 +12,7 @@ npm run check
 npm start
 ```
 
-Open [the local site](http://127.0.0.1:8765/JitDataInsights/). The preview server only serves the generated public files on the loopback interface. Run `npm run build` after editing and refresh the page. Restart the server when adding new files. On a machine without npm, `node tools/serve.cjs` still builds and runs the site. Only tests require npm dependencies.
+Open [the local site](http://127.0.0.1:8765/). The preview server only serves the generated public files on the loopback interface. Run `npm run build` after editing and refresh the page. Restart the server when adding new files. On a machine without npm, `node tools/serve.cjs` still builds and runs the site. Only tests require npm dependencies.
 
 ## Update the content
 
@@ -29,7 +29,7 @@ Edit [site/content.cjs](site/content.cjs). Keep IDs unique, lowercase and stable
 
 `npm run check` checks JavaScript, regenerates `dist/` and runs the offline DOM tests. The tests check internal destinations, semantics, publication metadata, the search and filter controls, mobile navigation, reduced motion, the neuron simulation, inquiry options, email routing and the build boundary. They do not send messages.
 
-The [GitHub Pages workflow](.github/workflows/static.yml) publishes only `dist/` when `main` changes. The generated HTML, sitemap and robots file are build outputs. Do not hand-edit them. The `/JitDataInsights/` project path matters for canonical URLs, sharing, the error page and FormSubmit’s redirect. The robots file is scoped to this project. A domain-wide robots policy would need to be served by the owner of the domain root.
+The [GitHub Pages workflow](.github/workflows/static.yml) publishes only `dist/` when `main` changes. The generated HTML, sitemap and robots file are build outputs. Do not hand-edit them. GitHub Pages serves the site at the root of `https://jitdatainsights.com/`. Keep the trailing slash in `company.base` for canonical URLs, the sitemap, the error page and the form redirect. Manage the custom domain in the repository’s Pages settings.
 
 Review the diff and tests before pushing. After deployment, inspect the [Actions run](https://github.com/baazSingh13/JitDataInsights/actions) and verify the public site. To restore a previous release, revert the corresponding commit and let Pages deploy the revert.
 
@@ -37,7 +37,7 @@ Review the diff and tests before pushing. After deployment, inspect the [Actions
 
 The form posts over HTTPS to FormSubmit using the public address in `company.email`. Visitor email supplies the reply address. Native field validation, a honeypot, the provider’s default spam challenge and the absolute `thanks.html` redirect are retained. The form also works without JavaScript. Query parameters can only select an existing inquiry category or design.
 
-The existing recipient was activated in September 2026. If the destination address or origin changes, follow the [provider’s setup instructions](https://formsubmit.co/) and confirm delivery with an authorized test. Do not include passwords, API keys or customer data in the site. See [SECURITY.md](SECURITY.md) for reporting and operational guidance. [REVIEW.md](REVIEW.md) documents earlier releases.
+If the destination address or origin changes, follow the [provider’s setup instructions](https://formsubmit.co/) and confirm delivery with an authorized test. Do not include passwords, API keys or customer data in the site. See [SECURITY.md](SECURITY.md) for reporting and operational guidance. [REVIEW.md](REVIEW.md) documents earlier releases.
 
 ## Design and rights
 
