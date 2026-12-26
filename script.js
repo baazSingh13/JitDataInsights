@@ -159,6 +159,17 @@
       const match = [...select.options].find(opt=>opt.dataset.key===params.get(key));
       if (match) match.selected = true;
     }
+    const {category,design} = form.elements;
+    function syncDesignField() {
+      const chipInquiry = category.selectedOptions[0]?.dataset.key === 'asic';
+      if (chipInquiry) design.selectedIndex = 0;
+      design.disabled = chipInquiry;
+      design.closest('label').hidden = chipInquiry;
+      category.closest('label').classList.toggle('full', chipInquiry);
+    }
+    category.addEventListener('change', syncDesignField);
+    window.addEventListener('pageshow', syncDesignField);
+    syncDesignField();
   }
 
   const drive = byId('drive');

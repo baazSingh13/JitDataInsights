@@ -61,6 +61,45 @@ test('all generated pages have unique IDs, working links, accessible landmarks a
   }
 });
 
+test('homepage, technologies and organization metadata agree on the four pillars',t=>{
+  const names=['Neurotechnology','Neuromorphic Computing','Hardware Acceleration','ASIC & Physical Design Research'];
+  const home=open(t,'index','',false), tech=open(t,'technologies','',false);
+  const links=[...home.document.querySelectorAll('.areas a')];
+  assert.deepEqual(links.map(a=>a.textContent.trim()),names);
+  assert.deepEqual(links.map(a=>a.hash),['#neural','#neuromorphic','#fpga','#asic']);
+  assert.deepEqual([...tech.document.querySelectorAll('.pillars > .split h2')].map(h=>h.textContent),names);
+  for(const link of links){
+    assert.equal(link.pathname,'/technologies.html');
+    assert.equal(tech.get(link.hash+' h2').textContent,link.textContent.trim());
+    assert.ok(tech.get(link.hash+' a[href]'));
+  }
+  for(const id of ['edge','tools'])assert.ok(tech.get('#'+id+':not(.pillars > *)'));
+  const org=JSON.parse(home.get('script[type="application/ld+json"]').textContent)['@graph'][0];
+  assert.deepEqual(org.knowsAbout,names);
+});
+
+test('board tests, illustrations and the smaller simulation have distinct descriptions',t=>{
+  const home=open(t), fpga=open(t,'fpga'), tech=open(t,'technologies');
+  const projects=open(t,'projects'), chip=open(t,'chip-design');
+  for(const [href,id] of [['chip-design.html','chip-design'],['projects.html#inference','inference']]){
+    assert.equal(home.get(`.feature[href="${href}"] h3`).textContent,projects.get('#'+id+' h2').textContent);
+  }
+  assert.equal(home.get('.feature[href="projects.html#inference"] .concept span').textContent,'Concept illustration');
+  assert.equal(fpga.get('.concept figcaption').textContent,'Concept illustration');
+  assert.doesNotMatch(fpga.get('main').textContent,/in preparation|coming soon/i);
+  assert.equal(tech.get('#experiment p:not(.eyebrow)').textContent,fpga.get('#snn p:not(.eyebrow)').textContent);
+  assert.match(fpga.get('#snn').textContent,/voltage reaches the threshold/);
+  assert.match(chip.get('.chip-intro').textContent,/simulation of the smaller circuit/);
+  assert.match(chip.get('.chip-notes').textContent,/single-weight demo passed seven functional checks/);
+  assert.match(chip.get('#weight-update .lede').textContent,/89.*90.*reads back 90/);
+  assert.ok(open(t,'leadership').get('#harpreet a[href="chip-design.html"]'));
+  assert.ok(open(t,'about').get('.milestone a[href="chip-design.html"]'));
+  const paper=open(t,'research').get('#speech');
+  for(const href of [publications[0].abstract,publications[0].url,'https://doi.org/'+publications[0].doi]){
+    assert.ok(paper.querySelector(`a[href="${href}"]`),href);
+  }
+});
+
 test('chip figures are linked from the site and remain accessible without JavaScript',t=>{
   for(const id of ['index','projects','technologies']){
     assert.ok(open(t,id,'',false).get('main a[href="chip-design.html"]'),id);
@@ -261,6 +300,29 @@ test('product and service calls to action preselect only existing inquiry option
   const {get}=open(t,'contact','?topic=unknown&design=bad&message=forged');
   assert.equal(get('[name=category]').value,'General inquiry');
   assert.equal(get('textarea').value,'');
+});
+
+test('chip inquiries retain their topic and never send a stale FPGA selection',t=>{
+  const chip=open(t,'chip-design');
+  for(const selector of ['.chip-notes a[href^="contact"]','header .btn','.invite a']){
+    assert.equal(chip.get(selector).search,'?topic=asic');
+  }
+  const {get,input,window}=open(t,'contact','?topic=asic&design=qsnn');
+  const design=get('[name=design]'), form=get('#contact-form');
+  function checkChip(){
+    const data=new window.FormData(form);
+    assert.equal(data.get('category'),'Chip design research');
+    assert.equal(data.has('design'),false);
+    assert.ok(design.disabled && design.closest('label').hidden);
+    assert.equal(design.selectedIndex,0);
+  }
+  checkChip();
+  input('[name=category]','FPGA engineering','change');
+  assert.ok(!design.disabled && !design.closest('label').hidden);
+  input('[name=design]','SNN','change');
+  assert.equal(new window.FormData(form).get('design'),'SNN');
+  input('[name=category]','Chip design research','change');
+  checkChip();
 });
 
 test('leadership portraits match the person shown and their structured data',t=>{

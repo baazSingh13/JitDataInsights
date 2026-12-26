@@ -22,7 +22,8 @@ Edit [site/content.cjs](site/content.cjs). Keep IDs unique, lowercase and stable
 - **FPGA IP** — Add an entry to `products` with the model name, short label, state, concise overview, three public processing stages, target platform and use case. The catalogue, homepage comparison and design selector update together. Confirm qualification and licensing status before changing availability.
 - **Projects** — Add a `projects` entry with a question, approach, outcome, technology list and high-level flow. Optional `links` are pairs of a public URL and label. Only include results approved for publication. Keep work attributed to its author.
 - **Chip design** — The [layout walkthrough](https://jitdatainsights.com/chip-design.html) uses seven WebP exports in `assets/chip/`. The first three `chipFigures` entries cover the KLayout metal layers and the two OpenROAD layouts. Subsequent entries drive the interactive walkthrough of the smaller demo. Each `focus` pair sets the initial zoom centre as fractions of the image width and height. The controller uses a smaller preview until enlarged. Keep the design databases, mask files and source netlists private.
-- **Services and technologies** — Edit `services` and `areas`. Service IDs also select the inquiry category. The first four areas appear under the homepage illustration.
+- **Technologies** — Edit `pillars` to update the homepage, technology sections and organization metadata together. The four pillars are Neurotechnology, Neuromorphic Computing, Hardware Acceleration, and ASIC & Physical Design Research. Keep embedded AI and data workflows in `supportingAreas`. Use `neuronRule` for the shared model description.
+- **Services** — The IDs in `services` also select the inquiry category. The `asic` topic clears and disables the FPGA selector. Test both the initial selection and switching topics.
 - **Company and profiles** — Update `company` and the leadership and about sections in [site/pages.cjs](site/pages.cjs). Keep the legal name, role, biography, image and professional profile consistent.
 - **New pages** — Register the title and description in `pages`, export a template under the matching key in `site/pages.cjs` and link it from [site/components.cjs](site/components.cjs). Add any new public assets to the explicit list in [tools/build.cjs](tools/build.cjs).
 
@@ -32,7 +33,7 @@ Edit [site/content.cjs](site/content.cjs). Keep IDs unique, lowercase and stable
 
 The [GitHub Pages workflow](.github/workflows/static.yml) publishes only `dist/` when `main` changes. The generated HTML, sitemap and robots file are build outputs. Do not hand-edit them. GitHub Pages serves the site at the root of `https://jitdatainsights.com/`. Keep the trailing slash in `company.base` for canonical URLs, the sitemap, the error page and the form redirect. Manage the custom domain in the repository’s Pages settings.
 
-Review the diff and tests before pushing. After deployment, inspect the [Actions run](https://github.com/baazSingh13/JitDataInsights/actions) and verify the public site. To restore a previous release, revert the corresponding commit and let Pages deploy the revert.
+Check technical claims against public project records or published research before pushing. Keep board tests, simulated circuits and academic publications distinct. Label concept illustrations and leave out unconfirmed release plans. After deployment, inspect the [Actions run](https://github.com/baazSingh13/JitDataInsights/actions) and verify the public site. To restore a previous release, revert the corresponding commit and let Pages deploy the revert.
 
 ## Contact handling
 

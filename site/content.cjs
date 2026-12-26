@@ -14,55 +14,64 @@ const company = {
 
 // Page title, search description. Keys are also the published filenames.
 const pages = {
-  index: ['Neurotechnology, Embedded AI & FPGA Engineering', 'JitDataInsights Lab Inc. develops neural interfaces, embedded AI and FPGA accelerators. Explore our research, prototypes and engineering services.'],
-  technologies: ['Technologies', 'Explore EEG and fNIRS acquisition, neuromorphic computing, embedded AI and FPGA design. Experiment with a simulated spiking neuron.'],
-  fpga: ['Products & FPGA IP', 'Compare artificial, spiking and quantum-inspired neural accelerator designs for AMD FPGAs. Discuss board compatibility, demonstrations and licensing.'],
-  research: ['Research & Publications', 'Find publications by Harpreet Singh on EEG functional connectivity, inner speech and probabilistic models for network security.'],
+  index: ['Neurotechnology, FPGA & ASIC Research', 'JDI Lab builds neural interfaces and FPGA accelerators, models spiking networks and studies the physical design of learning circuits in Sky130.'],
+  technologies: ['Technologies', 'Explore neurotechnology, neuromorphic computing, hardware acceleration and ASIC physical design. Simulate a neuron or inspect a routed Sky130 circuit.'],
+  fpga: ['FPGA IP & Research Prototypes', 'Compare ANN, SNN and quantum-inspired FPGA research designs. Explore the Artix-7 board prototype and ask about demonstrations and licensing availability.'],
+  research: ['Research & Publications', 'Find Harpreet Singh’s conference papers on EEG and network security and his University of Regina MSc thesis, with publisher and university records.'],
   projects: ['Engineering Projects', 'Explore engineering case studies in chip design, EEG game control, optical sensing, FPGA inference, circuit simulation and STM32 electronics.'],
-  'chip-design': ['Neuromorphic Chip Design', 'Explore Harpreet Singh’s Sky130 learning circuit in KLayout and OpenROAD. Follow a neural weight through the memory, adder and write register.'],
-  services: ['Engineering Services', 'Work with JDI Lab on hardware acceleration, embedded firmware, scientific data acquisition, AI models and research collaborations.'],
-  about: ['About the Lab', 'Learn about JitDataInsights Lab Inc., our engineering methods, our history in British Columbia and the people guiding the lab.'],
-  leadership: ['Leadership', 'Meet Harpreet Singh and Gurjit Singh, the engineering and operations leaders of JitDataInsights Lab Inc.'],
-  contact: ['Discuss a Project', 'Contact Harpreet Singh about FPGA support, project feasibility, a technical demonstration or an academic collaboration.'],
+  'chip-design': ['Neuromorphic Chip Design', 'Inspect Harpreet Singh’s routed Sky130 controller in KLayout and OpenROAD. Trace a weight update in a separate post-route simulation.'],
+  services: ['Engineering Services', 'Discuss FPGA engineering, embedded AI, scientific data acquisition and research collaboration on ASIC design with JDI Lab.'],
+  about: ['About the Lab', 'Learn how JitDataInsights Lab Inc. in Surrey, British Columbia connects neural recording, spiking networks, FPGA acceleration and chip design research.'],
+  leadership: ['Leadership', 'Meet Harpreet Singh and Gurjit Singh, who lead engineering and operations at JDI Lab, from neural interfaces to Sky130 chip design research.'],
+  contact: ['Discuss a Project', 'Contact Harpreet Singh to discuss neural recording, FPGA support, chip design research, a technical demonstration or an academic collaboration.'],
   thanks: ['Message submitted', 'Confirmation of your project inquiry to JDI Lab.'],
   '404': ['Page not found', 'Find your way back to the JDI Lab website.']
 };
 
-const areas = [
+const neuronRule = 'A leaky integrate-and-fire neuron tracks a membrane voltage that decays over time. Incoming signals add to that voltage. When the voltage reaches the threshold, the neuron fires and resets.';
+
+const pillars = [
   {
     id: 'neural', icon: 'signal', title: 'Neurotechnology', status: 'Research prototypes',
-    brief: 'Neural recording and brain–computer interfaces',
-    description: 'A brain–computer interface needs a reliable link between a signal and the event that produced it. We align electrical recordings (EEG) and optical measurements (fNIRS) with experimental cues, then use labelled trials to evaluate classifiers.',
-    use: 'In a game prototype, a classifier turns a window of EEG into a direction or an idle state.',
-    link: 'projects.html#bci', label: 'See the EEG game'
+    description: 'Electroencephalography (EEG) records electrical activity. Functional near-infrared spectroscopy (fNIRS) uses light to track changes in blood oxygenation. We align these recordings with events in an experiment.',
+    use: 'One prototype records eight EEG and eight fNIRS channels together. In a separate brain–computer interface, an EEG classifier sends one of five commands to a game.',
+    link: 'projects.html#bci', label: 'See the EEG game',
+    related: ['projects.html#recording', 'Explore EEG and fNIRS']
   },
   {
-    id: 'neuromorphic', icon: 'nodes', title: 'Neuromorphic computing', status: 'Model and digital design research',
-    brief: 'Spiking networks and temporal models',
-    description: 'In a spiking network, timing carries information. We model how a neuron accumulates inputs, loses charge and fires when it crosses a threshold. Digital logic simulations help us check that a hardware implementation follows the same rules.',
-    use: 'We study event-based vision and time-varying neural signals. Quantum-inspired variants use mathematical update rules on conventional hardware.',
+    id: 'neuromorphic', icon: 'nodes', title: 'Neuromorphic Computing', status: 'Model and digital design research',
+    description: 'In a spiking network, the timing of events carries information. We study how neurons accumulate inputs, when they fire and how a connection changes as the network learns.',
+    use: 'Try the interactive model to see how a neuron responds to different inputs. Then explore a digital circuit that uses spike timing to adjust the strength of a connection.',
     link: '#experiment', label: 'Try the neuron model',
     related: ['chip-design.html', 'Explore the learning circuit']
   },
   {
-    id: 'fpga', icon: 'chip', title: 'FPGA acceleration', status: 'Engineering preview',
-    brief: 'Fixed-point inference and digital logic',
-    description: 'A model that fits in software can exceed the memory or timing budget of a device. We convert trained models to fixed-point arithmetic, design data paths in Vitis HLS and check outputs against a software reference.',
-    use: 'Work on AMD Artix-7 and Zynq platforms informs our approach to memory interfaces, scheduling and board tests.',
-    link: 'fpga.html', label: 'Compare FPGA designs'
+    id: 'fpga', icon: 'chip', title: 'Hardware Acceleration', status: 'FPGA prototypes and engineering previews',
+    description: 'We adapt trained models to the memory and timing constraints of a field-programmable gate array (FPGA). We use fixed-point arithmetic and compare the hardware output with a software reference.',
+    use: 'On an Artix-7 board, a MicroBlaze processor coordinates a spiking classifier. The board returns a score for each possible digit in a handwritten image.',
+    link: 'fpga.html', label: 'Compare FPGA designs',
+    related: ['projects.html#inference', 'See the board test']
   },
   {
+    id: 'asic', icon: 'layers', title: 'ASIC & Physical Design Research', status: 'Routed layouts and simulation',
+    description: 'An application-specific integrated circuit (ASIC) implements a particular task in hardware. Our Sky130 case study follows a learning rule from Verilog logic to the placement and routing of standard cells with LibreLane.',
+    use: 'KLayout shows the metal layers of a controller for a six-layer network. OpenROAD traces the connections between cells. A separate simulation tests how a smaller circuit updates one weight.',
+    link: 'chip-design.html', label: 'Inspect the Sky130 layouts',
+    related: ['services.html#asic', 'Explore research collaboration']
+  }
+];
+
+const supportingAreas = [
+  {
     id: 'edge', icon: 'board', title: 'Embedded AI', status: 'Engineering services',
-    brief: 'Edge inference, electronics and firmware',
     description: 'We design sensor electronics, circuit boards and firmware together. We use quantization to fit artificial neural networks into the memory available on the device and test how quickly a new sample reaches the application.',
     use: 'Examples include a custom STM32 board and a Raspberry Pi recording system with live plots and synchronized data capture.',
     link: 'projects.html#stm32', label: 'See the board project'
   },
   {
-    id: 'tools', icon: 'layers', title: 'AI agents and scientific data', status: 'Custom development',
-    brief: 'Research automation and data pipelines',
-    description: 'We build research tools that organize papers, preserve source references and automate repetitive analysis. For sensor studies, we connect raw recordings, event markers and metadata so a researcher can trace a result back to the original session.',
-    use: 'An EEG workflow can convert labelled XDF recordings into CSV datasets for model training and replay.',
+    id: 'tools', icon: 'layers', title: 'Scientific data workflows', status: 'Research automation',
+    description: 'For sensor studies, we connect raw recordings, event markers and metadata so researchers can trace a result back to the original session.',
+    use: 'Our EEG workflow aligns signals and stimulus markers in XDF recordings and exports labelled windows to CSV for training and replay.',
     link: 'services.html#automation', label: 'Discuss research tools'
   }
 ];
@@ -70,14 +79,14 @@ const areas = [
 const products = [
   {
     id: 'ann', name: 'Artificial neural network', short: 'ANN', state: 'Engineering preview',
-    intro: 'For a stream of samples or images that needs a local classification decision. We translate trained layers into fixed-point operations and compare the output with a software model.',
+    intro: 'An artificial neural network can classify images or sensor samples on a device. We translate trained layers into fixed-point operations and compare the output with a software model.',
     stages: ['Input features', 'Fixed-point layers', 'Class scores'],
     platform: 'AMD FPGA targets with Vitis HLS and Vivado. Device fit depends on layer sizes, precision and memory.',
     use: 'Image classification and embedded sensor inference.'
   },
   {
     id: 'snn', name: 'Spiking neural network', short: 'SNN', state: 'Research prototype',
-    intro: 'For data where the order of events matters. Leaky integrate-and-fire units retain state across time steps, then emit a spike when their input reaches a threshold.',
+    intro: neuronRule,
     stages: ['Timed events', 'Neuron state', 'Spike readout'],
     platform: 'AMD FPGA research designs with on-chip state. Buffer depth and timing require a board-specific review.',
     use: 'Event-based vision and time-windowed signal classification.'
@@ -86,7 +95,7 @@ const products = [
     id: 'qsnn', name: 'Quantum-inspired spiking network', short: 'QiSNN', state: 'Experimental research',
     intro: 'We explore alternative rules for updating neuron state and compare them with conventional spiking models. These experiments run on classical digital hardware.',
     stages: ['Time bins', 'State update', 'Decision scores'],
-    platform: 'Artix-7 research baseline. Portability and performance on other devices are still under evaluation.',
+    platform: 'Artix-7 research baseline. Device fit and timing depend on the target board.',
     use: 'Comparing temporal classifiers and studying when a model can make an early decision.'
   }
 ];
@@ -97,7 +106,7 @@ const publications = [
     title: 'Characterizing Neural Mechanisms of Speech Modalities with EEG Functional Connectivity',
     authors: 'Harpreet Singh, Brendon Penner, Kartik Iyer and Hardeep Ryait',
     venue: 'ICICT 2026 · Springer, Lecture Notes in Networks and Systems · Published online 6 October 2026',
-    summary: 'How do brain signals change when someone speaks aloud or uses inner speech? We compared the relationships between EEG channels during the two tasks and explored whether a generative model could turn features of inner speech into directional images.',
+    summary: 'The authors compared EEG connectivity during inner speech and speech aloud. They also explored whether a generative model could use EEG features from imagined commands to produce directional arrows.',
     doi: '10.1007/978-3-032-34564-6_7', url: 'https://link.springer.com/chapter/10.1007/978-3-032-34564-6_7', label: 'View on Springer',
     abstract: 'https://11thinternationalcongresson.sched.com/event/2Hggu/characterizing-neural-mechanisms-of-speech-modalities-with-eeg-functional-connectivity'
   },
@@ -120,11 +129,11 @@ const publications = [
 
 const projects = [
   {
-    id: 'chip-design', title: 'A learning circuit for spiking networks', area: 'Chip design', state: 'Routed ASIC layout',
-    question: 'How does a circuit turn the timing of two spikes into a change in a neural connection?',
-    approach: 'Harpreet designed a controller that uses spike timing to adjust the strength of connections across six network layers. He mapped the logic to Sky130 standard cells and routed the wires between them.',
-    outcome: 'A separate, smaller circuit makes each step visible. In a simulation after routing, it read a weight of 89, added 1 and stored 90.',
-    stack: ['Verilog', 'LibreLane', 'Sky130', 'KLayout', 'OpenROAD'], flow: ['Spike history', 'Weight update', 'Memory write'],
+    id: 'chip-design', title: 'Routing a neural learning circuit in Sky130', area: 'ASIC physical design', state: 'Routed layout and simulation',
+    question: 'How can a circuit use spike timing to adjust the strength of a neural connection?',
+    approach: 'Harpreet designed a controller that calculates weight updates across six network layers. He mapped the logic to Sky130 standard cells and routed the connections between them.',
+    outcome: 'A separate test circuit passed seven functional checks in post-route simulation. In one check, it read 89, added 1 and stored 90. Electrical checks remain open.',
+    stack: ['Verilog', 'LibreLane', 'Sky130', 'KLayout', 'OpenROAD'], flow: ['Spike timing', 'Weight update', 'Memory write'],
     links: [['chip-design.html', 'Explore the chip layouts']]
   },
   {
@@ -142,7 +151,7 @@ const projects = [
     stack: ['Raspberry Pi', 'EEG', 'fNIRS', 'SPI'], flow: ['Sensors', 'Sampling', 'Live plots']
   },
   {
-    id: 'inference', title: 'Testing spiking networks on an FPGA', area: 'Hardware acceleration', state: 'Board prototype',
+    id: 'inference', title: 'Running a spiking network on an Artix-7 FPGA', area: 'Hardware acceleration', state: 'Board prototype',
     question: 'Does a classifier still give the intended output after its arithmetic and memory layout change?',
     approach: 'Harpreet built a fixed-point reference and integrated a spiking classifier with a MicroBlaze processor on an Artix-7 board.',
     outcome: 'The board runs tests on handwritten digits and reports class scores over a serial connection. The scores make it possible to compare hardware and software one sample at a time.',
@@ -174,6 +183,7 @@ const projects = [
 
 const services = [
   ['hardware', 'chip', 'FPGA engineering', 'Tell us the model, target board and timing budget. We can assess device fit, develop a fixed-point implementation and plan checks against a software reference.'],
+  ['asic', 'layers', 'Chip design research', 'Explore the feasibility of a digital learning circuit. Our ASIC research covers Verilog logic, physical layout and simulation after routing.'],
   ['firmware', 'board', 'Electronics and firmware', 'Bring a sensor or device concept. We can design the schematic and PCB, write firmware and test communication between peripherals and the application.'],
   ['ai', 'nodes', 'AI model deployment', 'We can help select a model, train a baseline, compare precision choices and measure how well the implementation runs on your device.'],
   ['sensing', 'signal', 'Scientific data acquisition', 'Plan a recording system around your sensors, sampling schedule and experimental events. We can build capture software, diagnostics and export tools.'],
@@ -220,4 +230,4 @@ const chipFigures = [
   }
 ];
 
-module.exports = { company, pages, areas, products, publications, projects, services, chipFigures };
+module.exports = { company, pages, pillars, supportingAreas, neuronRule, products, publications, projects, services, chipFigures };

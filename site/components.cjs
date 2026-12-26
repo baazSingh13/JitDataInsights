@@ -1,4 +1,4 @@
-const { company, pages, products, services } = require('./content.cjs');
+const { company, pages, pillars, services } = require('./content.cjs');
 
 const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const count = i => String(i + 1).padStart(2, '0');
@@ -30,6 +30,7 @@ const link = (href, label, css='text-link', arrow=href.startsWith('https:')?'out
   `<a class="${css}" href="${esc(href)}">${esc(label)}${arrow ? icon(arrow) : ''}</a>`;
 const label = text => `<p class="eyebrow">${esc(text)}</p>`;
 const contact = (topic='general', product='') => `contact.html?topic=${encodeURIComponent(topic)}${product?'&design='+encodeURIComponent(product):''}`;
+const projectContact = page => page==='chip-design'?contact('asic'):page==='fpga'?contact('hardware'):'contact.html';
 const topics = [['general','General inquiry'], ...services.map(([id,,name])=>[id,name]), ['technical','Technical inquiry'], ['demo','Demonstration request'], ['licensing','FPGA licensing']];
 const select = (name,title,choices) => `<label>${title}<select name="${name}">${choices.map(([id,name])=>`<option value="${esc(name)}" data-key="${id}">${esc(name)}</option>`).join('')}</select></label>`;
 const subhead = (name,title,description) => `<div class="intro wrap">${label(name)}<h1>${esc(title)}</h1><p class="lede">${esc(description)}</p></div>`;
@@ -51,20 +52,20 @@ function header(page) {
       ${logo('jdi-lab',152,35)}
       <button id="menu" hidden aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
       <div id="navigation">${nav.map(([id,title])=>`<a href="${id}.html"${page===id?' aria-current="page"':page==='chip-design'&&id==='projects'?' aria-current="location"':''}>${title}</a>`).join('')}
-        <a class="mobile-link" href="leadership.html">Leadership</a><a class="mobile-link" href="contact.html">Contact</a>
+        <a class="mobile-link" href="leadership.html">Leadership</a><a class="mobile-link" href="${projectContact(page)}">Contact</a>
       </div>
-      <a class="btn small" href="contact.html"><span>Discuss a project</span><span>Contact</span>${icon('out')}</a>
+      <a class="btn small" href="${projectContact(page)}"><span>Discuss a project</span><span>Contact</span>${icon('out')}</a>
     </nav>
   </header>`;
 }
 function footer(page) {
   return `${['contact','thanks','404'].includes(page)?'':`<aside class="invite"><div class="wrap">
-    <div>${label('Work with us')}<h2>What are you building?</h2></div>${link('contact.html','Discuss a project','btn','out')}
+    <div>${label('Work with us')}<h2>What are you building?</h2></div>${link(projectContact(page),'Discuss a project','btn','out')}
   </div></aside>`}
   <footer><div class="wrap">
     <div class="footgrid">
       <div>${logo('jdi-corporate',226,40)}<p>${esc(tagline)}</p></div>
-      <div><h2>Explore</h2>${nav.slice(1,5).map(([id,title])=>link(id+'.html',title,'',false)).join('')}</div>
+      <div><h2>Explore</h2>${nav.slice(1,5).map(([id,title])=>link(id+'.html',title,'',false)).join('')}${link('chip-design.html','Chip design','',false)}</div>
       <div><h2>Company</h2>${[['about','About the lab'],['leadership','Leadership'],['services','Services'],['contact','Contact']].map(([id,title])=>link(id+'.html',title,'',false)).join('')}</div>
       <div><h2>Get in touch</h2>${link('mailto:'+company.email,company.email,'',false)}${link(company.linkedin,'JDI Lab on LinkedIn','')}${link(company.harpreetLinkedin,'Harpreet on LinkedIn','')}</div>
     </div>
@@ -78,7 +79,8 @@ function document(page, content, structured=[]) {
   const title = esc(page==='index'?company.name+' | '+name:name+' | '+company.short);
   const hidden = ['404','thanks'].includes(page);
   const schema = {'@context':'https://schema.org','@graph':[
-    {'@type':'Organization','@id':company.base+'#organization', name:company.name, alternateName:company.short, url:company.base, logo:company.base+'assets/jdi-lab-512.png', slogan:tagline, email:company.email, sameAs:company.linkedin},
+    {'@type':'Organization','@id':company.base+'#organization', name:company.name, alternateName:company.short, url:company.base, logo:company.base+'assets/jdi-lab-512.png', slogan:tagline, email:company.email, sameAs:company.linkedin,
+      knowsAbout:pillars.map(p=>p.title),address:{'@type':'PostalAddress',addressLocality:'Surrey',addressRegion:'BC',addressCountry:'CA'}},
     {'@type':page==='contact'?'ContactPage':page==='about'?'AboutPage':'WebPage',url,name,description,publisher:{'@id':company.base+'#organization'}}, ...structured
   ]};
   return `<!doctype html>
@@ -113,9 +115,9 @@ function document(page, content, structured=[]) {
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="preload" as="font" href="assets/fonts/space-grotesk.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/inter.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=07">
+  <link rel="stylesheet" href="style.css?v=08">
   <script>document.documentElement.classList.add('menu-pending')</script>
-  <script src="script.js?v=07" defer onerror="document.documentElement.classList.remove('menu-pending')"></script>
+  <script src="script.js?v=08" defer onerror="document.documentElement.classList.remove('menu-pending')"></script>
 </head>
 <body class="page-${page}">
   ${header(page)}
